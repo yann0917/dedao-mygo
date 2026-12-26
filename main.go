@@ -92,7 +92,7 @@ func newApp() *app {
 			LoadImage: mdLoadImage,
 			Theme: &markdown.Theme{
 				FontSize:   fontBody,
-				LineHeight: 1.6,
+				LineHeight: 1.8,
 			},
 		},
 	}

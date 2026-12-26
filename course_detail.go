@@ -65,7 +65,7 @@ func (a *app) courseDetailView(c *ui.Context) {
 	info := s.info
 	ci := info.ClassInfo
 
-	ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(18).Children(func() {
+	ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(spaceXL).Children(func() {
 		// 课程信息头
 		ui.Row(c).Gap(20).Children(func() {
 			cover(c, a, firstNonEmpty(ci.Logo, ci.IndexImg, ci.SquareImg), 84, 112, 8)
@@ -115,7 +115,7 @@ func (a *app) courseDetailView(c *ui.Context) {
 						ui.Text(c, ci.LecturerTitle).FontSize(fontCaption).TextColor(t.TextMuted).NoWrap()
 					}
 					if ci.LecturerIntro != "" {
-						ui.Text(c, ci.LecturerIntro).FontSize(fontCaption).TextColor(t.TextMuted).MaxLines(3)
+						ui.Text(c, ci.LecturerIntro).FontSize(fontBody).TextColor(t.TextMuted).MaxLines(4)
 					}
 				})
 			})
@@ -148,7 +148,7 @@ func (a *app) courseDetailView(c *ui.Context) {
 							}
 						})
 						if cm.NoStyleContent != "" {
-							ui.Text(c, cm.NoStyleContent).FontSize(fontCaption).TextColor(t.TextMuted).MaxLines(3)
+							ui.Text(c, cm.NoStyleContent).FontSize(fontBody).MaxLines(3)
 						}
 					})
 				}
