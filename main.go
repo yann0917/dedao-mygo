@@ -91,8 +91,9 @@ func newApp() *app {
 		commentsMd: markdown.Options{
 			LoadImage: mdLoadImage,
 			Theme: &markdown.Theme{
-				FontSize:   fontBody, // 15，与页面正文一致
-				LineHeight: 1.8,
+				FontSize:     fontBody, // 15，与页面正文一致
+				LineHeight:   2.1,      // CJK 长文书评的阅读密度（webui leading-7 同档）
+				BlockSpacing: 1.0,      // 段落间也松开（默认 0.75em）
 			},
 		},
 	}
