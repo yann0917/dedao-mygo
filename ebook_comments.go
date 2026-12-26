@@ -53,26 +53,27 @@ func (a *app) ebookCommentsPage(c *ui.Context, r *ui.Route) {
 			name = "电子书书评"
 		}
 		// 页面边距：内容不贴窗口边
-		ui.Column(c).Fill().Padding(spaceLG, space2XL).Gap(spaceMD).Children(func() {
-			// 头部：书名 + 总评论 + 平均评分
-			ui.Row(c).Gap(spaceMD).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, name).FontSize(fontHeading).FontWeight(weightSemibold).Grow(1)
-				if s.loading && len(s.items) > 0 {
-					ui.Spinner(c)
-				}
-				if s.total > 0 {
-					ui.Textf(c, "总评论 %d", s.total).FontSize(fontCaption).TextColor(t.TextMuted)
-				}
-				if s.score != "" {
-					ui.Text(c, "平均评分 "+s.score).FontSize(fontCaption).TextColor(t.Accent)
-				}
-			})
-
+		ui.Column(c).Fill().Padding(spaceLG, space2XL).Children(func() {
 			// 书评列表：固定 760 阅读列 + 右侧留白（FillWidth 容器上 MaxWidth
-			// 不生效，正文曾随窗口拉到 1400+ 宽），卡片间细分隔线
+			// 不生效，正文曾随窗口拉到 1400+ 宽）。头部（书名/总评论/平均评分）
+			// 与卡片同列，右缘对齐同一竖线。
 			ui.Scroll(c).Grow(1).Children(func() {
 				ui.Row(c).FillWidth().AlignItems(ui.Stretch).Children(func() {
 					ui.Column(c).Width(760).Children(func() {
+						// 头部：书名 + 总评论 + 平均评分
+						ui.Row(c).Gap(spaceMD).AlignItems(ui.Center).Padding(0, 0, spaceMD, 0).Children(func() {
+							ui.Text(c, name).FontSize(fontHeading).FontWeight(weightSemibold).Grow(1)
+							if s.loading && len(s.items) > 0 {
+								ui.Spinner(c)
+							}
+							if s.total > 0 {
+								ui.Textf(c, "总评论 %d", s.total).FontSize(fontCaption).TextColor(t.TextMuted)
+							}
+							if s.score != "" {
+								ui.Text(c, "平均评分 "+s.score).FontSize(fontCaption).TextColor(t.Accent)
+							}
+						})
+						hairline(c)
 						for i := range s.items {
 							if i > 0 {
 								hairline(c)
