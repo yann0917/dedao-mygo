@@ -212,3 +212,18 @@ func TestCourseArticlesRenders(t *testing.T) {
 		"第 1 讲", "已读", "播放", "文章", "下载",
 	})
 }
+
+// 折叠态侧边栏：条目只留图标，但必须有「展开侧栏」按钮且能翻转偏好。
+// （曾因底部控件横排溢出 56 宽，展开按钮被挤出可视区点不到。）
+func TestSidebarFold(t *testing.T) {
+	a := seedShell(t, "/home")
+	a.prefs.SidebarFold = true
+	wantTexts(t, a, []string{"得", "展开侧栏", "退出当前账号"})
+
+	a.toggleSidebarFold()
+	if a.prefs.SidebarFold {
+		t.Error("toggleSidebarFold 应翻转为展开")
+	}
+	// 展开后条目文字回到侧边栏
+	wantTexts(t, a, []string{"首页", "学习记录", "已购管理", "收起侧栏"})
+}
