@@ -53,7 +53,7 @@ func (a *app) articlePage(c *ui.Context, r *ui.Route) {
 	case s.loading && s.md == "":
 		ui.Column(c).Fill().Center().Children(func() { ui.Spinner(c) })
 	case s.md != "":
-		ui.Column(c).Fill().Padding(28, 48, 20, 48).Gap(16).Children(func() {
+		ui.Column(c).Fill().Padding(spaceLG, space2XL).Gap(spaceLG).Children(func() {
 			if s.info != nil && (s.info.PrevArticleEnid != "" || s.info.NextArticleEnid != "") {
 				ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
 					if s.info.PrevArticleEnid != "" {

@@ -41,69 +41,71 @@ func (a *app) courseArticlesPage(c *ui.Context, r *ui.Route) {
 
 	switch {
 	case s.err != "":
-		ui.Column(c).Fill().Gap(12).Children(func() {
+		ui.Column(c).Fill().Padding(spaceLG, space2XL).Gap(spaceMD).Children(func() {
 			ui.Text(c, "加载失败").TextColor(t.TextMuted)
 			ui.Text(c, s.err).FontSize(fontBody).TextColor(t.TextMuted).MaxWidth(480).TextAlign(ui.Center)
 			ui.Button(c, "重试").OnClick(func() { a.loadCourseArticles(true, false) })
 		})
 	default:
-		// 头部：标题 + 操作
-		ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-			name := s.title
-			if name == "" {
-				name = "课程文章"
-			}
-			ui.Text(c, name).FontSize(fontHeading).FontWeight(weightSemibold).Grow(1).NoWrap()
-			if s.loading && len(s.items) > 0 {
-				ui.Spinner(c)
-			}
-			sortName := "最早在前"
-			if s.reverse {
-				sortName = "最新在前"
-			}
-			ui.Button(c, sortName).OnClick(func() {
-				s.reverse = !s.reverse
+		ui.Column(c).Fill().Padding(spaceLG, space2XL).Gap(spaceMD).Children(func() {
+			// 头部：标题 + 操作
+			ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
+				name := s.title
+				if name == "" {
+					name = "课程文章"
+				}
+				ui.Text(c, name).FontSize(fontHeading).FontWeight(weightSemibold).Grow(1).NoWrap()
+				if s.loading && len(s.items) > 0 {
+					ui.Spinner(c)
+				}
+				sortName := "最早在前"
+				if s.reverse {
+					sortName = "最新在前"
+				}
+				ui.Button(c, sortName).OnClick(func() {
+					s.reverse = !s.reverse
+					a.loadCourseArticles(true, false)
+				})
+				ui.PrimaryButton(c, "播放全部").OnClick(func() { a.playCourseArticles() })
+				ui.Button(c, "发送到 ima").OnClick(func() {
+					a.openImaDialog("course", s.classEnid, courseArticlesTitle(s), 1)
+				})
+				ui.Button(c, "课程详情").OnClick(func() {
+					a.router.Push("/course/" + s.classEnid)
+				})
+			})
+
+			// 文章列表（纯滚动 Column，手动分页）
+			ui.Scroll(c).Grow(1).Children(func() {
+				ui.Column(c).Fill().Gap(8).Padding(12, 0, 24, 0).Children(func() {
+					for i := range s.items {
+						it := &s.items[i]
+						a.courseArticleRow(c, s, i, it)
+						hairline(c)
+					}
+					if len(s.items) == 0 && !s.loading {
+						ui.Text(c, "暂无更新内容").TextColor(t.TextMuted).Padding(24)
+					}
+					if s.hasMore {
+						ui.Row(c).Center().Padding(8).Children(func() {
+							if s.loadingMore {
+								ui.Spinner(c)
+							} else {
+								ui.Button(c, "加载更多").OnClick(func() { a.loadCourseArticles(false, true) })
+							}
+						})
+					} else if len(s.items) > 0 {
+						ui.Text(c, "已经到底了").FontSize(fontCaption).TextColor(t.TextMuted).
+							TextAlign(ui.Center).Padding(10)
+					}
+				})
+			})
+
+			// 首屏 kick
+			if !s.loading && len(s.items) == 0 && s.err == "" && a.win != nil {
 				a.loadCourseArticles(true, false)
-			})
-			ui.PrimaryButton(c, "播放全部").OnClick(func() { a.playCourseArticles() })
-			ui.Button(c, "发送到 ima").OnClick(func() {
-				a.openImaDialog("course", s.classEnid, courseArticlesTitle(s), 1)
-			})
-			ui.Button(c, "课程详情").OnClick(func() {
-				a.router.Push("/course/" + s.classEnid)
-			})
+			}
 		})
-
-		// 文章列表（纯滚动 Column，手动分页）
-		ui.Scroll(c).Grow(1).Children(func() {
-			ui.Column(c).Fill().Gap(8).Padding(12, 0, 24, 0).Children(func() {
-				for i := range s.items {
-					it := &s.items[i]
-					a.courseArticleRow(c, s, i, it)
-					hairline(c)
-				}
-				if len(s.items) == 0 && !s.loading {
-					ui.Text(c, "暂无更新内容").TextColor(t.TextMuted).Padding(24)
-				}
-				if s.hasMore {
-					ui.Row(c).Center().Padding(8).Children(func() {
-						if s.loadingMore {
-							ui.Spinner(c)
-						} else {
-							ui.Button(c, "加载更多").OnClick(func() { a.loadCourseArticles(false, true) })
-						}
-					})
-				} else if len(s.items) > 0 {
-					ui.Text(c, "已经到底了").FontSize(fontCaption).TextColor(t.TextMuted).
-						TextAlign(ui.Center).Padding(10)
-				}
-			})
-		})
-
-		// 首屏 kick
-		if !s.loading && len(s.items) == 0 && s.err == "" && a.win != nil {
-			a.loadCourseArticles(true, false)
-		}
 	}
 }
 

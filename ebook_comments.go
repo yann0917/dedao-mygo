@@ -52,46 +52,52 @@ func (a *app) ebookCommentsPage(c *ui.Context, r *ui.Route) {
 		if name == "" {
 			name = "电子书书评"
 		}
-		// 头部：书名 + 总评论 + 平均评分
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, name).FontSize(fontHeading).FontWeight(weightSemibold).Grow(1)
-			if s.loading && len(s.items) > 0 {
-				ui.Spinner(c)
-			}
-			if s.total > 0 {
-				ui.Textf(c, "总评论 %d", s.total).FontSize(fontCaption).TextColor(t.TextMuted)
-			}
-			if s.score != "" {
-				ui.Text(c, "平均评分 "+s.score).FontSize(fontCaption).TextColor(t.Accent)
-			}
-		})
+		// 页面边距：内容不贴窗口边
+		ui.Column(c).Fill().Padding(spaceLG, space2XL).Gap(spaceMD).Children(func() {
+			// 头部：书名 + 总评论 + 平均评分
+			ui.Row(c).Gap(spaceMD).AlignItems(ui.Center).Children(func() {
+				ui.Text(c, name).FontSize(fontHeading).FontWeight(weightSemibold).Grow(1)
+				if s.loading && len(s.items) > 0 {
+					ui.Spinner(c)
+				}
+				if s.total > 0 {
+					ui.Textf(c, "总评论 %d", s.total).FontSize(fontCaption).TextColor(t.TextMuted)
+				}
+				if s.score != "" {
+					ui.Text(c, "平均评分 "+s.score).FontSize(fontCaption).TextColor(t.Accent)
+				}
+			})
 
-		// 书评列表：整列限宽 760（阅读行宽），卡片间细分隔线
-		ui.Scroll(c).Grow(1).Children(func() {
-			ui.Column(c).FillWidth().MaxWidth(760).Padding(0, 0, space2XL, 0).Children(func() {
-				for i := range s.items {
-					if i > 0 {
-						hairline(c)
-					}
-					a.commentCard(c, &s.items[i])
-				}
-				if len(s.items) == 0 && !s.loading {
-					emptyState(c, "message-square", "当前还没有可展示的电子书书评", "", nil)
-				}
-				if s.hasMore() {
-					ui.Row(c).Center().Padding(8).Children(func() {
-						if s.loadingMore {
-							ui.Spinner(c)
-						} else {
-							ui.Button(c, "加载更多").OnClick(func() {
-								a.loadEbookComments(s.enid, false)
+			// 书评列表：固定 760 阅读列 + 右侧留白（FillWidth 容器上 MaxWidth
+			// 不生效，正文曾随窗口拉到 1400+ 宽），卡片间细分隔线
+			ui.Scroll(c).Grow(1).Children(func() {
+				ui.Row(c).FillWidth().AlignItems(ui.Stretch).Children(func() {
+					ui.Column(c).Width(760).Children(func() {
+						for i := range s.items {
+							if i > 0 {
+								hairline(c)
+							}
+							a.commentCard(c, &s.items[i])
+						}
+						if len(s.items) == 0 && !s.loading {
+							emptyState(c, "message-square", "当前还没有可展示的电子书书评", "", nil)
+						}
+						if s.hasMore() {
+							ui.Row(c).Center().Padding(spaceLG).Children(func() {
+								if s.loadingMore {
+									ui.Spinner(c)
+								} else {
+									ui.Button(c, "加载更多").OnClick(func() {
+										a.loadEbookComments(s.enid, false)
+									})
+								}
 							})
 						}
 					})
-				}
+					ui.Box(c).Grow(1) // 阅读列右侧的留白
+				})
 			})
 		})
-
 		if !s.loading && len(s.items) == 0 && s.err == "" && a.win != nil {
 			a.loadEbookComments(enid, true)
 		}
