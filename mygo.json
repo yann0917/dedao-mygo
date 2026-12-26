@@ -1,0 +1,10 @@
+{
+  "name": "dedao-mygo",
+  "identifier": "com.yann0917.dedaomygo",
+  "version": "0.0.1",
+  "out": "build",
+  "updates": {
+    "publicKey": "tKqIlnfiMYDaEEw+n26mL4QvO0aM6RD2OLYXSiEOGgE=",
+    "github": "yann0917/dedao-mygo"
+  }
+}

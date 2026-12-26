@@ -1,0 +1,9 @@
+/build/
+/.mygo/
+mygo_windows_*.syso
+/.cache/
+/dist/
+/output/
+/config.json
+.DS_Store
+/.agents/

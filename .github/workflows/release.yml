@@ -1,0 +1,149 @@
+# 推一个 v 开头的 tag（如 v0.0.1）就发版：先跑测试，三个平台各自打包，
+# mygo 把安装包和签过名的更新文件传到 Release 草稿上，最后发布。
+# 手动触发只跑测试和构建，不发 Release。
+name: 发布
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: 测试
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      # services 包里少数旧用例会直连线上接口，CI 只跑离线用例
+      - run: go test -count=1 . ./mdconv/ ./downloader/ ./request/ ./utils/ ./app/
+      - run: >
+          go test -count=1 ./services/
+          -run 'TestRequestLimiter|TestWaitForNextRequest|TestJSON403|TestNilPage|TestBusinessError|TestUserNoLegal|TestHTML403|Test404|Test429|TestOtherBusiness|TestTokenBucket'
+
+  version:
+    name: 版本
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # 建 Release 草稿
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: 定版本号，tag 运行时先建好 Release 草稿
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            # 版本号跟着 tag 走：v0.0.1 → 0.0.1
+            version="${GITHUB_REF_NAME#v}"
+            # 更新提示里显示的是 CHANGELOG.md 里这个版本的小节，漏写了构建会失败，
+            # 不如在这里就停住。
+            esc="$(printf '%s' "$version" | sed -e 's/[.+]/\\&/g')"
+            if ! grep -qE "^## \\[?${esc}\\]?([[:space:]]|$)" CHANGELOG.md; then
+              echo "::error file=CHANGELOG.md,title=缺 ${version} 的小节::CHANGELOG.md 里没有 ${version} 的小节，先写上「## [${version}] - 日期」再发"
+              exit 1
+            fi
+            # 三个平台要往同一个 Release 上传，草稿得先建好，不然各建各的。
+            # 版本号带 - 的（v0.1.0-beta.1）按预发布处理。
+            args=()
+            case "$TAG" in *-*) args+=(--prerelease) ;; esac
+            if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+                --title "$TAG" --generate-notes "${args[@]}"
+            fi
+          else
+            # 手动触发的不是正式版本：mygo.json 里的版本号，带上 commit 短哈希
+            version="$(jq -r .version mygo.json)+${GITHUB_SHA::7}"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: 构建 ${{ matrix.name }}
+    needs: [test, version]
+    permissions:
+      contents: write # mygo build -upload 要能看到 Release 草稿并往里传文件
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      # 一个平台挂了，其它平台照常构建
+      fail-fast: false
+      matrix:
+        include:
+          # 签名和 dmg 只能在 macOS 上做；Apple 芯片和 Intel 各出一个包
+          - name: macOS
+            os: macos-latest
+            platform: darwin/arm64,darwin/amd64
+          # mygo 不用 cgo，Windows 和 Linux 的包在 Ubuntu 上交叉编译就行
+          - name: Windows
+            os: ubuntu-latest
+            platform: windows/amd64,windows/arm64
+          - name: Linux
+            os: ubuntu-latest
+            platform: linux/amd64,linux/arm64
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # 这个 job 的令牌能写仓库，别把它留在 .git 配置里；gh 用的是 GH_TOKEN。
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      # Windows 的安装程序用 NSIS 做，Ubuntu 上得自己装
+      - name: 安装 NSIS
+        if: matrix.name == 'Windows'
+        run: |
+          sudo apt-get update && sudo apt-get install -y nsis
+          # Debian 打包的 makensis 在非 UTF-8 的 locale 下会段错误
+          echo "LC_ALL=C.UTF-8" >> "$GITHUB_ENV"
+      - name: 构建
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          VERSION: ${{ needs.version.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+          MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
+        run: |
+          args=(-platform "$PLATFORM" -version "$VERSION")
+          # tag 运行时用更新签名密钥签出更新文件，连同安装包传到草稿上；
+          # 手动触发只构建，不传。
+          if [ "$GITHUB_REF_TYPE" = tag ]; then args+=(-upload); fi
+          go tool mygo build "${args[@]}"
+      # -upload 传的是用户要下载的那几个：dmg、安装程序、Linux 的包和安装脚本。
+      # 这里再留一份在本次运行里，上传出问题时可以拿来手工补。
+      - name: 收集安装包
+        run: |
+          mkdir -p dist
+          for f in build/*/*.dmg build/*/*-setup-*.exe build/*/*.deb build/*/*.rpm build/*/*-linux-*.tar.gz build/*/install.sh; do
+            [ -e "$f" ] && cp "$f" dist/
+          done
+          ls -l dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installers-${{ matrix.name }}
+          path: dist
+          if-no-files-found: error
+
+  publish:
+    name: 发布
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: 把 Release 草稿发出去
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
