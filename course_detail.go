@@ -96,6 +96,31 @@ func (a *app) courseDetailView(c *ui.Context) {
 			})
 			ui.Divider(c)
 
+			// 操作区：查看内容与下载是本页的主操作，紧跟头部；
+			// 讲师/亮点/评价这些次要内容垫底。
+			access := resolveCourseAccess(&ci)
+			ui.Column(c).Gap(spaceMD).Children(func() {
+				ui.Row(c).Gap(spaceMD).AlignItems(ui.Center).Children(func() {
+					ui.PrimaryButton(c, "查看全部文章").OnClick(func() {
+						a.router.Push("/course/" + s.enid + "/articles?title=" + ci.Name)
+					})
+					if ci.CurrentArticleCount > 0 {
+						ui.Textf(c, "共 %d 篇", ci.CurrentArticleCount).FontSize(fontCaption).TextColor(t.TextMuted)
+					}
+					ui.Box(c).Grow(1)
+					ui.Text(c, "下载").FontSize(fontBody).FontWeight(weightMedium)
+					ui.Segmented(c, &s.dlType, "MP3 音频", "文稿 PDF", "文稿 Markdown")
+					ui.Checkbox(c, &s.dlMerge, "合并音频")
+					ui.Button(c, "开始下载").Disabled(!access.canDownload).OnClick(func() {
+						a.startCourseDownload(s.enid, ci.Name, s.dlType+1, s.dlMerge, 0)
+					})
+				})
+				if !access.canDownload && access.reason != "" {
+					ui.Text(c, access.reason).FontSize(fontCaption).TextColor(t.TextMuted)
+				}
+			})
+			ui.Divider(c)
+
 			// 讲师
 			if ci.LecturerName != "" {
 				ui.Row(c).Gap(14).AlignItems(ui.Center).Padding(spaceSM, 0).Children(func() {
@@ -145,37 +170,6 @@ func (a *app) courseDetailView(c *ui.Context) {
 					}
 				})
 			}
-
-			// 下载入口（未报名且非会员内容时禁用，webui resolveCourseAccess 同口径）
-			access := resolveCourseAccess(&ci)
-			ui.Column(c).Gap(10).Children(func() {
-				sectionHeader(c, icon("download"), "下载", nil)
-				ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-					ui.Segmented(c, &s.dlType, "MP3 音频", "文稿 PDF", "文稿 Markdown")
-					ui.Checkbox(c, &s.dlMerge, "合并音频")
-					ui.PrimaryButton(c, "开始下载").Disabled(!access.canDownload).OnClick(func() {
-						a.startCourseDownload(s.enid, ci.Name, s.dlType+1, s.dlMerge, 0)
-					})
-				})
-				if !access.canDownload && access.reason != "" {
-					ui.Text(c, access.reason).FontSize(fontCaption).TextColor(t.TextMuted)
-				}
-			})
-
-			// 课程内容：完整列表在独立页（游标分页 / 播放 / 单篇下载），
-			// 详情页只放入口——内嵌列表会被上方固定内容挤没，整页也滚不动。
-			ui.Column(c).Gap(spaceSM).Children(func() {
-				sectionHeader(c, icon("book-open"), "课程内容", func() {
-					if ci.CurrentArticleCount > 0 {
-						ui.Textf(c, "共 %d 篇", ci.CurrentArticleCount).FontSize(fontCaption).TextColor(t.TextMuted)
-					}
-				})
-				ui.Row(c).Children(func() {
-					ui.PrimaryButton(c, "查看全部文章").OnClick(func() {
-						a.router.Push("/course/" + s.enid + "/articles?title=" + ci.Name)
-					})
-				})
-			})
 		})
 	})
 }
