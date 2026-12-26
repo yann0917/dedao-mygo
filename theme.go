@@ -23,14 +23,14 @@ const (
 	space2XL = 32
 )
 
-// 字号刻度。正文 14 与 mygo 主题默认一致（原生控件不再被压小）；
-// 标题 17、次级 12、脚注 11。
+// 字号刻度（阅读产品）。全局主题字号对齐到正文：
+// 只允许对齐或高于 mygo 默认（14），压小会把原生控件一起缩小。
 const (
-	fontMicro   = 11
-	fontCaption = 12
-	fontBody    = 14
-	fontTitle   = 15
-	fontHeading = 17
+	fontMicro   = 12
+	fontCaption = 13
+	fontBody    = 15
+	fontTitle   = 17
+	fontHeading = 20
 )
 
 // 字重。
@@ -69,8 +69,9 @@ func (a *app) themeOf(c *ui.Context) *ui.Theme {
 // 自绘这半边的 Dark 和调色板一起定死，图标的深浅变体才不跟系统跑偏。
 func (a *app) applyTheme(c *ui.Context) {
 	t := *a.themeOf(c)
-	// 只覆盖颜色与圆角；不动全局 FontSize/Spacing——
-	// 压全局字号会把按钮/侧栏/输入框这些原生控件一起缩小（曾致整体字小发挤）。
+	// 全局字号对齐到正文：原生控件（按钮/侧栏/输入框）与内容同尺寸。
+	// 只允许对齐或更高——低于默认（14）会把控件一起压小（曾致整体字小发挤）。
+	t.FontSize = fontBody
 	t.Radius = 4 // Swiss 风格要利落的角
 	if !t.Dark {
 		t.Background = ui.Hex("#fafafa")

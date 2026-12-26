@@ -86,12 +86,12 @@ func newApp() *app {
 		labelCache: map[string]labelCacheEntry{},
 		mdOpts: markdown.Options{
 			LoadImage: mdLoadImage,
-			Theme:     &markdown.Theme{FontSize: 16},
+			Theme:     &markdown.Theme{FontSize: 16, LineHeight: 1.7},
 		},
 		commentsMd: markdown.Options{
 			LoadImage: mdLoadImage,
 			Theme: &markdown.Theme{
-				FontSize:   fontBody,
+				FontSize:   fontBody, // 15，与页面正文一致
 				LineHeight: 1.8,
 			},
 		},
