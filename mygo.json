@@ -1,7 +1,7 @@
 {
   "name": "dedao-mygo",
   "identifier": "com.yann0917.dedaomygo",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "out": "build",
   "updates": {
     "publicKey": "tKqIlnfiMYDaEEw+n26mL4QvO0aM6RD2OLYXSiEOGgE=",

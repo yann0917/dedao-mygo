@@ -7,3 +7,5 @@ mygo_windows_*.syso
 /config.json
 .DS_Store
 /.agents/
+
+dedao-mygo/dedao-mygo
