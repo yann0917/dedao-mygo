@@ -29,8 +29,9 @@ type app struct {
 
 	user *services.User // 当前登录用户，登录/启动时拉取一次
 
-	authed bool             // 登录门卫：true 显示主界面，false 显示登录页
-	mdOpts markdown.Options // 文章 markdown 渲染配置（含远程图片加载）
+	authed     bool             // 登录门卫：true 显示主界面，false 显示登录页
+	mdOpts     markdown.Options // 文章 markdown 渲染配置（含远程图片加载）
+	commentsMd markdown.Options // 书评正文渲染：字号与页面字阶一致，行距略松
 
 	login     loginState
 	purchases map[string]*purchasedState // 已购四个分类的独立状态
@@ -86,6 +87,13 @@ func newApp() *app {
 		mdOpts: markdown.Options{
 			LoadImage: mdLoadImage,
 			Theme:     &markdown.Theme{FontSize: 16},
+		},
+		commentsMd: markdown.Options{
+			LoadImage: mdLoadImage,
+			Theme: &markdown.Theme{
+				FontSize:   fontBody,
+				LineHeight: 1.6,
+			},
 		},
 	}
 }

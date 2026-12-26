@@ -66,16 +66,17 @@ func (a *app) ebookCommentsPage(c *ui.Context, r *ui.Route) {
 			}
 		})
 
-		// 书评卡片（单列，正文较长不适合瀑布流）
+		// 书评列表：整列限宽 760（阅读行宽），卡片间细分隔线
 		ui.Scroll(c).Grow(1).Children(func() {
-			ui.Column(c).Fill().Gap(12).Padding(12, 0, 24, 0).Children(func() {
+			ui.Column(c).FillWidth().MaxWidth(760).Padding(0, 0, space2XL, 0).Children(func() {
 				for i := range s.items {
+					if i > 0 {
+						hairline(c)
+					}
 					a.commentCard(c, &s.items[i])
 				}
 				if len(s.items) == 0 && !s.loading {
-					ui.Column(c).Fill().Center().Gap(8).Padding(40).Children(func() {
-						ui.Text(c, "当前还没有可展示的电子书书评").FontSize(fontBody)
-					})
+					emptyState(c, "message-square", "当前还没有可展示的电子书书评", "", nil)
 				}
 				if s.hasMore() {
 					ui.Row(c).Center().Padding(8).Children(func() {
@@ -105,33 +106,31 @@ func (a *app) ebookCommentsPage(c *ui.Context, r *ui.Route) {
 func (a *app) commentCard(c *ui.Context, note *services.EbookNote) {
 	t := c.Theme()
 	ui.Box(c.Key(fmt.Sprint(note.NoteID))).Children(func() {
-		ui.Column(c).Padding(12, 14).Gap(8).Children(func() {
-			ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-				cover(c, a, note.NotesOwner.Avatar, 36, 36, 18)
-				ui.Column(c).Gap(2).Grow(1).Children(func() {
-					ui.Text(c, note.NotesOwner.Name).FontSize(fontBody).NoWrap()
+		ui.Column(c).Padding(spaceLG, 0).Gap(spaceMD).Children(func() {
+			// 头部：头像 + 名字与日期 + 口号（纯文字，不做胶囊）
+			ui.Row(c).Gap(spaceSM).AlignItems(ui.Center).Children(func() {
+				cover(c, a, note.NotesOwner.Avatar, 32, 32, 16)
+				ui.Row(c).Gap(spaceSM).AlignItems(ui.Baseline).Grow(1).Children(func() {
+					ui.Text(c, note.NotesOwner.Name).FontSize(fontBody).FontWeight(weightMedium).NoWrap()
 					if note.CreateTime > 0 {
 						ui.Text(c, time.Unix(note.CreateTime, 0).Format("2006-01-02")).
-							FontSize(11).TextColor(t.TextMuted)
+							FontSize(fontMicro).TextColor(t.TextMuted)
 					}
 				})
 				if note.NotesOwner.Slogan != "" {
-					ui.Box(c).Padding(1, 7).Radius(9).Background(t.Background).Children(func() {
-						ui.Text(c, note.NotesOwner.Slogan).FontSize(fontMicro).TextColor(t.TextMuted).NoWrap()
-					})
+					ui.Text(c, note.NotesOwner.Slogan).FontSize(fontMicro).TextColor(t.TextMuted).NoWrap()
 				}
 			})
 			if note.NoteTitle != "" {
-				ui.Text(c, note.NoteTitle).FontSize(fontBody).FontWeight(weightSemibold).MaxLines(2)
+				ui.Text(c, note.NoteTitle).FontSize(fontTitle).FontWeight(weightSemibold).MaxLines(2)
 			}
+			// 正文：书评专用主题（13px / 1.6 行距），不再是 16px 的文章阅读字号
 			if body := commentNoteToMarkdown(note.NoteLineStyle); body != "" {
-				ui.Column(c).MaxWidth(720).Children(func() {
-					markdown.View(c, body, &a.mdOpts)
-				})
+				markdown.View(c, body, &a.commentsMd)
 			} else if plain := strings.TrimSpace(note.NoteLine); plain != "" {
 				ui.Text(c, plain).FontSize(fontBody)
 			}
-			ui.Row(c).Gap(14).Children(func() {
+			ui.Row(c).Gap(spaceMD).Children(func() {
 				ui.Textf(c, "点赞 %d", note.NotesCount.LikeCount).FontSize(fontCaption).TextColor(t.TextMuted)
 				ui.Textf(c, "评论 %d", note.NotesCount.CommentCount).FontSize(fontCaption).TextColor(t.TextMuted)
 			})
