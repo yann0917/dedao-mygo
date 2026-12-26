@@ -46,14 +46,21 @@ go test .             # 无窗口视图测试
 | 下载管理 | 进程内任务列表，实时进度 + 日志 + 运行中任务取消（downloader/app 全链 context）；断点续传/超时/重试 |
 | 发送到 ima | 知识库/笔记双目标，笔记本归档（不放入/已有/新建），去重记录 + 同名预检 + 频控退避；凭证在用户中心设置 |
 | 用户中心 | 会员台账 + 账号切换/退出 + ima 设置 |
-| 自动更新 | 启动 10s 后后台检查 GitHub Release（`yann0917/dedao-mygo`），有新版弹窗下载安装并自动重启；更新说明取自 CHANGELOG.md 对应版本小节 |
+| 自动更新 | 启动 10s 后后台检查 GitHub Release（[yann0917/dedao-mygo](https://github.com/yann0917/dedao-mygo)），有新版弹窗下载安装并自动重启；更新说明取自 CHANGELOG.md 对应版本小节 |
 
 ## 发版
 
-1. 在 `CHANGELOG.md` 写 `## [版本号] - 日期` 小节（更新弹窗显示的就是它）。
-2. 改 `mygo.json` 的 `version`。
-3. `MYGO_UPDATER_PRIVATE_KEY="$(cat ~/Library/Application Support/mygo/update-keys/mygo-update.key)" go tool mygo build -upload`
-   （需要 GH_TOKEN；仓库与 Release 就绪后已装应用才能收到更新。无密钥时可正常构建，只是不生成更新文件。）
+推一个 `v` 开头的 tag 即自动发版（GitHub Actions：测试 → 三平台打包 → 签名更新文件传草稿 → 自动发布）：
+
+```sh
+# 1. CHANGELOG.md 写「## [版本号] - 日期」小节（更新弹窗显示的就是它，漏写 CI 会拦下）
+# 2. mygo.json 的 version 与 tag 保持一致
+git tag v0.0.2 && git push origin v0.0.2
+```
+
+签名密钥在仓库 Actions secrets（`MYGO_UPDATER_PRIVATE_KEY`），本地对应
+`~/Library/Application Support/mygo/update-keys/`（与 course-downloader 共用同一把）。
+本地手工构建：`MYGO_UPDATER_PRIVATE_KEY="$(cat …/mygo-update.key)" go tool mygo build`。
 
 ## 调试开关
 
