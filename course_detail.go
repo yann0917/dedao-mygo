@@ -18,20 +18,8 @@ type courseDetailState struct {
 	err     string
 	info    *services.CourseInfo
 
-	rows            []courseRow
-	selectedArticle int
-	listState       ui.ListState
-
 	dlType  int // 0 mp3 / 1 pdf / 2 md
 	dlMerge bool
-}
-
-type courseRow struct {
-	chapter string // 非空表示章节头
-	title   string
-	enid    string
-	kind    string // 文章形态：audio/video/图文
-	time    string
 }
 
 func (a *app) courseDetailPage(c *ui.Context, enid string) {
@@ -65,154 +53,129 @@ func (a *app) courseDetailView(c *ui.Context) {
 	info := s.info
 	ci := info.ClassInfo
 
-	ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(spaceXL).Children(func() {
-		// 课程信息头
-		ui.Row(c).Gap(20).Children(func() {
-			cover(c, a, firstNonEmpty(ci.Logo, ci.IndexImg, ci.SquareImg), 84, 112, 8)
-			ui.Column(c).Gap(8).Grow(1).Children(func() {
-				ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-					ui.Text(c, ci.Name).FontSize(fontHeading).FontWeight(weightSemibold).Grow(1)
-					access := resolveCourseAccess(&ci)
-					ui.Text(c, access.label).FontSize(fontMicro).FontWeight(weightMedium).
-						TextColor(access.color(t)).NoWrap()
-					if ci.PriceDesc != "" && !access.owned {
-						ui.Text(c, ci.PriceDesc).FontSize(fontCaption).TextColor(t.TextMuted)
+	// 整页可滚：上半部分（头部/讲师/亮点/评价/下载）都是内容，
+	// 之前只有内嵌文章列表能滚，内容一多它被挤成 0 高，底下就「滑不动」了。
+	ui.Scroll(c).Grow(1).Children(func() {
+		ui.Column(c).FillWidth().Padding(spaceXL, space2XL, space2XL, space2XL).Gap(spaceXL).Children(func() {
+			// 课程信息头
+			ui.Row(c).Gap(20).Children(func() {
+				cover(c, a, firstNonEmpty(ci.Logo, ci.IndexImg, ci.SquareImg), 84, 112, 8)
+				ui.Column(c).Gap(8).Grow(1).Children(func() {
+					ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
+						ui.Text(c, ci.Name).FontSize(fontHeading).FontWeight(weightSemibold).Grow(1)
+						access := resolveCourseAccess(&ci)
+						ui.Text(c, access.label).FontSize(fontMicro).FontWeight(weightMedium).
+							TextColor(access.color(t)).NoWrap()
+						if ci.PriceDesc != "" && !access.owned {
+							ui.Text(c, ci.PriceDesc).FontSize(fontCaption).TextColor(t.TextMuted)
+						}
+					})
+					if ci.LecturerNameAndTitle != "" {
+						ui.Text(c, ci.LecturerNameAndTitle).FontSize(fontBody).TextColor(t.TextMuted).NoWrap()
+					}
+					if ci.Intro != "" {
+						ui.Text(c, ci.Intro).FontSize(fontBody).TextColor(t.TextMuted).MaxLines(3)
+					}
+					ui.Row(c).Gap(16).Children(func() {
+						status := "更新中"
+						if ci.IsFinished == 1 {
+							status = "已完结"
+						}
+						ui.Text(c, status).FontSize(fontCaption).TextColor(t.TextMuted)
+						if ci.CurrentArticleCount > 0 {
+							ui.Textf(c, "共 %d 篇", ci.CurrentArticleCount).FontSize(fontCaption).TextColor(t.TextMuted)
+						}
+						if ci.LearnUserCount > 0 {
+							ui.Textf(c, "%d 人在学", ci.LearnUserCount).FontSize(fontCaption).TextColor(t.TextMuted)
+						}
+						if ci.Collection.CollectionCount > 0 {
+							ui.Textf(c, "%d 人收藏", ci.Collection.CollectionCount).FontSize(fontCaption).TextColor(t.TextMuted)
+						}
+					})
+				})
+			})
+			ui.Divider(c)
+
+			// 讲师
+			if ci.LecturerName != "" {
+				ui.Row(c).Gap(14).AlignItems(ui.Center).Padding(spaceSM, 0).Children(func() {
+					cover(c, a, ci.LecturerAvatar, 52, 52, 26)
+					ui.Column(c).Gap(4).Grow(1).Children(func() {
+						ui.Text(c, ci.LecturerName).FontSize(fontBody).FontWeight(weightSemibold)
+						if ci.LecturerTitle != "" {
+							ui.Text(c, ci.LecturerTitle).FontSize(fontCaption).TextColor(t.TextMuted).NoWrap()
+						}
+						if ci.LecturerIntro != "" {
+							ui.Text(c, ci.LecturerIntro).FontSize(fontBody).TextColor(t.TextMuted).MaxLines(4)
+						}
+					})
+				})
+			}
+
+			// 课程亮点
+			if ci.Highlight != "" {
+				ui.Column(c).Gap(8).Children(func() {
+					sectionHeader(c, icon("sparkles"), "课程亮点", nil)
+					ui.Text(c, ci.Highlight).FontSize(fontBody).MaxLines(6)
+				})
+			}
+
+			// 课程评价
+			if len(info.ClassCommentInfo.CommentList) > 0 {
+				ui.Column(c).Gap(8).Children(func() {
+					score := info.ClassCommentInfo.AverageScore
+					header := "课程评价"
+					if score != "" {
+						header = "课程评价 · " + score + " 分"
+					}
+					sectionHeader(c, icon("star"), header, nil)
+					for _, cm := range info.ClassCommentInfo.CommentList {
+						ui.Column(c).Gap(4).Padding(spaceSM, 0).Children(func() {
+							ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
+								cover(c, a, cm.AvatarS, 26, 26, 13)
+								ui.Text(c, cm.Nickname).FontSize(fontBody).Grow(1).NoWrap()
+								if cm.Score > 0 {
+									ui.Text(c, strings.Repeat("★", cm.Score)).FontSize(fontMicro).TextColor(t.Accent)
+								}
+							})
+							if cm.NoStyleContent != "" {
+								ui.Text(c, cm.NoStyleContent).FontSize(fontBody).MaxLines(3)
+							}
+						})
 					}
 				})
-				if ci.LecturerNameAndTitle != "" {
-					ui.Text(c, ci.LecturerNameAndTitle).FontSize(fontBody).TextColor(t.TextMuted).NoWrap()
+			}
+
+			// 下载入口（未报名且非会员内容时禁用，webui resolveCourseAccess 同口径）
+			access := resolveCourseAccess(&ci)
+			ui.Column(c).Gap(10).Children(func() {
+				sectionHeader(c, icon("download"), "下载", nil)
+				ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
+					ui.Segmented(c, &s.dlType, "MP3 音频", "文稿 PDF", "文稿 Markdown")
+					ui.Checkbox(c, &s.dlMerge, "合并音频")
+					ui.PrimaryButton(c, "开始下载").Disabled(!access.canDownload).OnClick(func() {
+						a.startCourseDownload(s.enid, ci.Name, s.dlType+1, s.dlMerge, 0)
+					})
+				})
+				if !access.canDownload && access.reason != "" {
+					ui.Text(c, access.reason).FontSize(fontCaption).TextColor(t.TextMuted)
 				}
-				if ci.Intro != "" {
-					ui.Text(c, ci.Intro).FontSize(fontBody).TextColor(t.TextMuted).MaxLines(3)
-				}
-				ui.Row(c).Gap(16).Children(func() {
-					status := "更新中"
-					if ci.IsFinished == 1 {
-						status = "已完结"
-					}
-					ui.Text(c, status).FontSize(fontCaption).TextColor(t.TextMuted)
+			})
+
+			// 课程内容：完整列表在独立页（游标分页 / 播放 / 单篇下载），
+			// 详情页只放入口——内嵌列表会被上方固定内容挤没，整页也滚不动。
+			ui.Column(c).Gap(spaceSM).Children(func() {
+				sectionHeader(c, icon("book-open"), "课程内容", func() {
 					if ci.CurrentArticleCount > 0 {
 						ui.Textf(c, "共 %d 篇", ci.CurrentArticleCount).FontSize(fontCaption).TextColor(t.TextMuted)
 					}
-					if ci.LearnUserCount > 0 {
-						ui.Textf(c, "%d 人在学", ci.LearnUserCount).FontSize(fontCaption).TextColor(t.TextMuted)
-					}
-					if ci.Collection.CollectionCount > 0 {
-						ui.Textf(c, "%d 人收藏", ci.Collection.CollectionCount).FontSize(fontCaption).TextColor(t.TextMuted)
-					}
 				})
-			})
-		})
-		ui.Divider(c)
-
-		// 讲师
-		if ci.LecturerName != "" {
-			ui.Row(c).Gap(14).AlignItems(ui.Center).Padding(spaceSM, 0).Children(func() {
-				cover(c, a, ci.LecturerAvatar, 52, 52, 26)
-				ui.Column(c).Gap(4).Grow(1).Children(func() {
-					ui.Text(c, ci.LecturerName).FontSize(fontBody).FontWeight(weightSemibold)
-					if ci.LecturerTitle != "" {
-						ui.Text(c, ci.LecturerTitle).FontSize(fontCaption).TextColor(t.TextMuted).NoWrap()
-					}
-					if ci.LecturerIntro != "" {
-						ui.Text(c, ci.LecturerIntro).FontSize(fontBody).TextColor(t.TextMuted).MaxLines(4)
-					}
-				})
-			})
-		}
-
-		// 课程亮点
-		if ci.Highlight != "" {
-			ui.Column(c).Gap(8).Children(func() {
-				sectionHeader(c, icon("sparkles"), "课程亮点", nil)
-				ui.Text(c, ci.Highlight).FontSize(fontBody).MaxLines(6)
-			})
-		}
-
-		// 课程评价
-		if len(info.ClassCommentInfo.CommentList) > 0 {
-			ui.Column(c).Gap(8).Children(func() {
-				score := info.ClassCommentInfo.AverageScore
-				header := "课程评价"
-				if score != "" {
-					header = "课程评价 · " + score + " 分"
-				}
-				sectionHeader(c, icon("star"), header, nil)
-				for _, cm := range info.ClassCommentInfo.CommentList {
-					ui.Column(c).Gap(4).Padding(spaceSM, 0).Children(func() {
-						ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-							cover(c, a, cm.AvatarS, 26, 26, 13)
-							ui.Text(c, cm.Nickname).FontSize(fontBody).Grow(1).NoWrap()
-							if cm.Score > 0 {
-								ui.Text(c, strings.Repeat("★", cm.Score)).FontSize(fontMicro).TextColor(t.Accent)
-							}
-						})
-						if cm.NoStyleContent != "" {
-							ui.Text(c, cm.NoStyleContent).FontSize(fontBody).MaxLines(3)
-						}
+				ui.Row(c).Children(func() {
+					ui.PrimaryButton(c, "查看全部文章").OnClick(func() {
+						a.router.Push("/course/" + s.enid + "/articles?title=" + ci.Name)
 					})
-				}
-			})
-		}
-
-		// 下载入口（未报名且非会员内容时禁用，webui resolveCourseAccess 同口径）
-		access := resolveCourseAccess(&ci)
-		ui.Column(c).Gap(10).Children(func() {
-			sectionHeader(c, icon("download"), "下载", nil)
-			ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-				ui.Segmented(c, &s.dlType, "MP3 音频", "文稿 PDF", "文稿 Markdown")
-				ui.Checkbox(c, &s.dlMerge, "合并音频")
-				ui.PrimaryButton(c, "开始下载").Disabled(!access.canDownload).OnClick(func() {
-					a.startCourseDownload(s.enid, ci.Name, s.dlType+1, s.dlMerge, 0)
 				})
 			})
-			if !access.canDownload && access.reason != "" {
-				ui.Text(c, access.reason).FontSize(fontCaption).TextColor(t.TextMuted)
-			}
-		})
-
-		// 全部文章（独立页面：游标分页 / 播放 / 单篇下载）
-		ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, "全部文章").FontSize(fontBody).FontWeight(weightSemibold).Grow(1)
-			ui.PrimaryButton(c, "查看课程内容").OnClick(func() {
-				a.router.Push("/course/" + s.enid + "/articles?title=" + ci.Name)
-			})
-		})
-
-		// 文章列表（章节头做 List 的 pinned header）
-		s.listState.Selected = &s.selectedArticle
-		s.listState.Header = func(i int) bool {
-			return i < len(s.rows) && s.rows[i].chapter != ""
-		}
-		list := ui.List(c, &s.listState, len(s.rows), func(i int) {
-			r := s.rows[i]
-			if r.chapter != "" {
-				ui.Row(c).Padding(10, 2, 4, 2).Children(func() {
-					ui.Text(c, r.chapter).FontSize(fontTitle).FontWeight(weightSemibold).TextColor(t.TextMuted)
-				}).Background(t.Background)
-				return
-			}
-			ui.Row(c.Key(r.enid)).Padding(6, 2).Gap(10).AlignItems(ui.Center).Children(func() {
-				kindIcon(c, r.kind)
-				ui.Column(c).Gap(4).Grow(1).Children(func() {
-					ui.Text(c, r.title).FontSize(fontTitle).NoWrap()
-					if r.time != "" {
-						ui.Text(c, r.time).FontSize(fontCaption).TextColor(t.TextMuted).NoWrap()
-					}
-				})
-			})
-		}).Grow(1)
-		if list.Changed() && s.selectedArticle >= 0 && s.selectedArticle < len(s.rows) {
-			r := s.rows[s.selectedArticle]
-			s.selectedArticle = -1
-			if r.chapter == "" {
-				a.router.Push("/article/" + r.enid + "?class=" + s.enid)
-			}
-		}
-		list.Children(func() {
-			if len(s.rows) == 0 {
-				ui.Text(c, "暂无更新内容").TextColor(t.TextMuted).Padding(24)
-			}
 		})
 	})
 }
@@ -232,18 +195,6 @@ func kindIcon(c *ui.Context, kind string) {
 	ui.Box(c).Size(30, 30).Radius(4).Background(t.Surface).Center().Children(func() {
 		ui.Icon(c, svg).FontSize(fontBody).TextColor(t.TextMuted)
 	})
-}
-
-// kindLabel 文章形态标签：音频/视频/空（图文）。
-func kindLabel(kind string) string {
-	switch kind {
-	case "audio":
-		return "音频"
-	case "video":
-		return "视频"
-	default:
-		return "图文"
-	}
 }
 
 // courseAccess 课程访问口径（webui resolveCourseAccess 同款）。
@@ -294,47 +245,12 @@ func articleTime(ab *services.ArticleBase) string {
 	return time.Unix(int64(ab.PublishTime), 0).Format("2006-01-02")
 }
 
-// buildCourseRows 把章节/文章拍平成带章节头的行模型。
-func buildCourseRows(info *services.CourseInfo) []courseRow {
-	var rows []courseRow
-	if len(info.ChapterList) > 0 {
-		for _, ch := range info.ChapterList {
-			name := ch.Name
-			if ch.OrderName != "" {
-				name = ch.OrderName + " " + name
-			}
-			rows = append(rows, courseRow{chapter: name})
-			for i := range ch.ArticleList {
-				art := &ch.ArticleList[i]
-				rows = append(rows, courseRow{
-					title: art.Title,
-					enid:  art.Enid,
-					kind:  articleKind(art),
-					time:  articleTime(art),
-				})
-			}
-		}
-		return rows
-	}
-	for i := range info.FlatArticleList {
-		art := &info.FlatArticleList[i]
-		rows = append(rows, courseRow{
-			title: art.Title,
-			enid:  art.Enid,
-			kind:  articleKind(art),
-			time:  articleTime(art),
-		})
-	}
-	return rows
-}
-
 func (a *app) loadCourseDetail(enid string) {
 	s := &a.course
 	s.enid = enid
 	s.loading = true
 	s.info = nil
 	s.err = ""
-	s.rows = nil
 	a.win.Invalidate()
 
 	go func() {
@@ -349,7 +265,6 @@ func (a *app) loadCourseDetail(enid string) {
 				return
 			}
 			s.info = info
-			s.rows = buildCourseRows(info)
 		})
 	}()
 }
