@@ -8,5 +8,5 @@ mygo_windows_*.syso
 .DS_Store
 /.agents/
 
-dedao-mygo/dedao-mygo
+/dedao-mygo
 /.mimosa/
