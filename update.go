@@ -123,8 +123,8 @@ func (a *app) installUpdate() {
 // 更新的时候显示进度，装好了应用自己会重启。
 func (a *app) updateModal(c *ui.Context) {
 	u := &a.upd
-	// 等发送到 ima 的弹窗先关掉再出来，两个弹窗叠在一起没法看。
-	if u.found && !u.prompted && !a.ima.open {
+	// 等发送到 ima / 下载的弹窗先关掉再出来，两个弹窗叠在一起没法看。
+	if u.found && !u.prompted && !a.ima.open && !a.dlDlg.open {
 		u.prompted = true
 		u.open = true
 	}

@@ -49,11 +49,12 @@ type app struct {
 	comments ebookCommentsState // 电子书书评
 	reader   readerState        // 电子书阅读器
 	audio    audioState
-	group    audioGroupState // 听书合集（名家讲书）
-	ai       aiChannelState  // AI 学习圈
-	manage   manageState     // 已购管理
-	ima      imaState        // 发送到 ima
-	upd      updateState     // 自动更新
+	group    audioGroupState     // 听书合集（名家讲书）
+	ai       aiChannelState      // AI 学习圈
+	manage   manageState         // 已购管理
+	ima      imaState            // 发送到 ima
+	dlDlg    downloadDialogState // 下载弹窗（格式/选项）
+	upd      updateState         // 自动更新
 	downMgr  downloadManagerState
 
 	player playerState

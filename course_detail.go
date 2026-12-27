@@ -17,9 +17,6 @@ type courseDetailState struct {
 	loading bool
 	err     string
 	info    *services.CourseInfo
-
-	dlType  int // 0 mp3 / 1 pdf / 2 md
-	dlMerge bool
 }
 
 func (a *app) courseDetailPage(c *ui.Context, enid string) {
@@ -108,11 +105,8 @@ func (a *app) courseDetailView(c *ui.Context) {
 						ui.Textf(c, "共 %d 篇", ci.CurrentArticleCount).FontSize(fontCaption).TextColor(t.TextMuted)
 					}
 					ui.Box(c).Grow(1)
-					ui.Text(c, "下载").FontSize(fontBody).FontWeight(weightMedium)
-					ui.Segmented(c, &s.dlType, "MP3 音频", "文稿 PDF", "文稿 Markdown")
-					ui.Checkbox(c, &s.dlMerge, "合并音频")
-					ui.Button(c, "开始下载").Disabled(!access.canDownload).OnClick(func() {
-						a.startCourseDownload(s.enid, ci.Name, s.dlType+1, s.dlMerge, 0)
+					ui.Button(c, "下载").Disabled(!access.canDownload).OnClick(func() {
+						a.openDownloadDialog("course", s.enid, ci.Name)
 					})
 				})
 				if !access.canDownload && access.reason != "" {

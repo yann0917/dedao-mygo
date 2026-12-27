@@ -48,12 +48,15 @@ func (a *app) rankPage(c *ui.Context) {
 				groupNames = append(groupNames, g.Name)
 			}
 			if len(groupNames) > 0 {
-				if ui.Segmented(c, &s.groupIdx, groupNames...).Changed() {
-					s.typeIdx = 0
-					s.board = nil
-					s.boardErr = ""
-					s.boardLoad = false
-				}
+				// 横向可滚动，分组过多时也不被裁掉
+				ui.ScrollHorizontal(c).Children(func() {
+					if ui.Segmented(c, &s.groupIdx, groupNames...).Changed() {
+						s.typeIdx = 0
+						s.board = nil
+						s.boardErr = ""
+						s.boardLoad = false
+					}
+				})
 			}
 			// 组内榜单切换
 			if s.groupIdx < len(s.base.NavList) {
@@ -63,7 +66,8 @@ func (a *app) rankPage(c *ui.Context) {
 					for _, rt := range g.RankTypeList {
 						names = append(names, rt.Title)
 					}
-					ui.Row(c).Gap(10).Children(func() {
+					// 榜单名较多时横向滚动；Key 换组后回到起点
+					ui.ScrollHorizontal(c).Key(g.Name).Gap(10).Children(func() {
 						if ui.Segmented(c, &s.typeIdx, names...).Changed() {
 							s.board = nil
 							s.boardErr = ""

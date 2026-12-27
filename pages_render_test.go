@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"fmt"
+	"slices"
 	"testing"
 	"time"
 
@@ -69,12 +71,16 @@ func TestEbookDetailRenders(t *testing.T) {
 	a.ebook.detail = &services.EbookDetail{
 		Title:               "置身事内",
 		BookAuthor:          "兰小欢",
-		Count:               12,
+		Count:               153000, // 接口字段是字数，不是章节数
 		Price:               "59.00",
 		CanTrialRead:        true,
 		TrialReadProportion: "30%",
 		BookIntro:           "一部讲述中国政府与经济的书",
-		CatalogList:         []services.Catelog{{Text: "第一章", Level: 0}},
+		CatalogList: []services.Catelog{
+			{Text: "版权信息", Level: 0},
+			{Text: "第一章", Level: 0},
+			{Text: "第一节", Level: 1},
+		},
 	}
 	var noteOwner services.NotesOwner
 	noteOwner.Name = "读者甲"
@@ -82,9 +88,14 @@ func TestEbookDetailRenders(t *testing.T) {
 	notes.List = []services.EbookNote{{NoteID: 1, Note: "写得很好", NotesOwner: noteOwner}}
 	a.ebook.notes = notes
 	wantTexts(t, a, []string{
-		"置身事内", "兰小欢", "章节数", "下载 HTML", "下载 PDF", "下载 EPUB",
-		"阅读", "加入书架", "简介", "目录", "热门笔记", "读者甲",
+		"置身事内", "兰小欢", "章节数", "字数", "15.3 万字",
+		"阅读", "加入书架", "下载", "简介", "目录", "热门笔记", "读者甲",
 	})
+	// 章节数是目录条数（3），不是字数 153000
+	tt := ui.NewTester(a.view, 1120, 720)
+	if !slices.Contains(tt.Texts(), "3") {
+		t.Errorf("章节数应显示目录条数 3，texts=%q", tt.Texts())
+	}
 }
 
 func TestReaderRenders(t *testing.T) {
@@ -226,4 +237,53 @@ func TestSidebarFold(t *testing.T) {
 	}
 	// 展开后条目文字回到侧边栏
 	wantTexts(t, a, []string{"首页", "学习记录", "已购管理", "收起侧栏"})
+}
+
+// 榜单页二级分类较多时纵向结构仍完整：分组与组内榜单名都在帧里，
+// 分类行在横向滚动容器内（曾因 Segmented 不收缩被窗口裁掉尾部）。
+func TestRankOverflowRenders(t *testing.T) {
+	a := seedShell(t, "/rank")
+	groups := []string{"课程", "电子书", "听书", "锦囊"}
+	types := make([]string, 0, 14)
+	for i := 1; i <= 14; i++ {
+		types = append(types, fmt.Sprintf("榜单分类%02d", i))
+	}
+	a.rank.base = &services.RankSquareBaseInfo{NavList: []services.RankNavGroup{
+		{Name: groups[0], RankTypeList: nil},
+	}}
+	for i, name := range types {
+		a.rank.base.NavList[0].RankTypeList = append(a.rank.base.NavList[0].RankTypeList,
+			services.RankTypeInfo{RankID: 100 + i, Title: name})
+	}
+	for _, g := range groups[1:] {
+		a.rank.base.NavList = append(a.rank.base.NavList, services.RankNavGroup{Name: g})
+	}
+	wantTexts(t, a, append([]string{"排行榜", groups[0], groups[3]}, types...))
+}
+
+// 下载弹窗：详情页只留一个「下载」按钮，格式/选项收进弹窗；
+// 三种内容类型各自的格式项都要出现在弹窗里。
+func TestDownloadDialogRenders(t *testing.T) {
+	steps := []struct {
+		kind string
+		want []string
+	}{
+		{"course", []string{"下载", "置身事内", "格式", "MP3 音频", "文稿 PDF", "文稿 Markdown", "合并音频", "开始下载"}},
+		{"audio", []string{"下载", "格式", "MP3 音频", "文稿 PDF", "文稿 Markdown", "开始下载"}},
+		{"ebook", []string{"下载", "置身事内", "格式", "HTML", "PDF", "EPUB", "开始下载"}},
+	}
+	for _, st := range steps {
+		a := seedShell(t, "/home")
+		a.openDownloadDialog(st.kind, "e1", "置身事内")
+		wantTexts(t, a, st.want)
+		if st.kind != "course" && hasTexts(t, a, "合并音频") {
+			t.Errorf("%s 弹窗不应出现合并音频选项", st.kind)
+		}
+	}
+}
+
+func hasTexts(t *testing.T, a *app, want string) bool {
+	t.Helper()
+	tt := ui.NewTester(a.view, 1120, 720)
+	return tt.HasText(want)
 }

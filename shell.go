@@ -9,7 +9,7 @@ import (
 )
 
 // shellView 主界面：左侧边栏 + 细线分隔 + 右侧路由页面 + 底部播放条。
-// 弹窗（发送到 ima / 更新）挂在窗口级。
+// 弹窗（发送到 ima / 下载 / 更新）挂在窗口级。
 func (a *app) shellView(c *ui.Context) {
 	t := c.Theme()
 	// Grow(1) 而不是 Fill：Fill 会把内容框整个占住，内容一高，
@@ -27,6 +27,7 @@ func (a *app) shellView(c *ui.Context) {
 			a.imaDialogView(c)
 		})
 	}
+	a.downloadModal(c)
 	a.updateModal(c)
 }
 

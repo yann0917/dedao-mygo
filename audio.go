@@ -24,8 +24,6 @@ type audioState struct {
 	err     string
 	detail  *services.Audio
 
-	dlType int // 0 mp3 / 1 pdf / 2 md
-
 	shelfBusy bool
 
 	transcript       string
@@ -100,7 +98,7 @@ func (a *app) audioPage(c *ui.Context, enid string) {
 
 				a.transcriptSection(c, d)
 
-				// 操作：播放 / 书架 / 文稿
+				// 操作：播放 / 书架 / 文稿 / 下载
 				ui.Row(c).Gap(10).Children(func() {
 					ui.PrimaryButton(c, "播放").Disabled(!d.HasPlayAuth).OnClick(func() {
 						a.playOdob(d)
@@ -116,27 +114,18 @@ func (a *app) audioPage(c *ui.Context, enid string) {
 							a.router.Push("/article/" + alias + "?type=2")
 						})
 					}
+					ui.Button(c, "下载").Disabled(!d.HasPlayAuth).OnClick(func() {
+						a.openDownloadDialog("audio", enid, d.Title)
+					})
 				})
 				if !d.HasPlayAuth {
 					tips := firstNonEmpty(d.TrialListenTips, d.UpdateTips)
 					if tips != "" {
 						ui.Text(c, tips).FontSize(fontCaption).TextColor(t.TextMuted)
+					} else {
+						ui.Text(c, "当前账号没有播放授权，无法播放或下载").FontSize(fontCaption).TextColor(t.TextMuted)
 					}
 				}
-
-				// 下载
-				ui.Column(c).Gap(spaceMD).Children(func() {
-					sectionHeader(c, icon("download"), "下载", nil)
-					ui.Row(c).Gap(spaceMD).AlignItems(ui.Center).Children(func() {
-						ui.Segmented(c, &s.dlType, "MP3 音频", "文稿 PDF", "文稿 Markdown")
-						ui.PrimaryButton(c, "开始下载").Disabled(!d.HasPlayAuth).OnClick(func() {
-							a.startOdobDownload(enid, d.Title, s.dlType+1)
-						})
-					})
-					if !d.HasPlayAuth {
-						ui.Text(c, "当前账号没有播放授权，无法下载").FontSize(fontCaption).TextColor(t.TextMuted)
-					}
-				})
 			})
 		})
 	}

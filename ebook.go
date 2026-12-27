@@ -93,7 +93,7 @@ func (a *app) ebookPageTitle(c *ui.Context, enid, title string) {
 						if s.msg != "" {
 							ui.Text(c, s.msg).FontSize(fontCaption).TextColor(t.Accent)
 						}
-						// 操作：阅读 / 书架 / 书评
+						// 操作：阅读 / 书架 / 书评 / 下载
 						ui.Row(c).Gap(10).Padding(spaceSM, 0).Children(func() {
 							ui.PrimaryButton(c, "阅读").OnClick(func() {
 								a.router.Push("/ebook/" + enid + "/read?title=" + url.QueryEscape(d.Title))
@@ -110,13 +110,20 @@ func (a *app) ebookPageTitle(c *ui.Context, enid, title string) {
 							ui.Button(c, "书评").OnClick(func() {
 								a.router.Push("/ebook/" + enid + "/comments?title=" + url.QueryEscape(d.Title))
 							})
+							ui.Button(c, "下载").OnClick(func() {
+								a.openDownloadDialog("ebook", enid, d.Title)
+							})
 						})
 					})
 				})
 
-				// 统计卡：章节数 / 评分 / 试读 / 笔记
+				// 统计卡：章节数 / 字数 / 评分 / 试读 / 笔记
+				// （接口的 count 是全书字数不是章节数，实测《变量9》count=115745 而目录 49 条）
 				ui.Row(c).Gap(spaceMD).Children(func() {
-					ebookStatCard(c, "章节数", fmt.Sprint(d.Count))
+					ebookStatCard(c, "章节数", fmt.Sprint(len(d.CatalogList)))
+					if d.Count > 0 {
+						ebookStatCard(c, "字数", fmt.Sprintf("%.1f 万字", float64(d.Count)/10000))
+					}
 					score := d.ProductScore
 					if score == "" {
 						score = d.DoubanScore
@@ -132,17 +139,6 @@ func (a *app) ebookPageTitle(c *ui.Context, enid, title string) {
 						noteCount = fmt.Sprint(len(s.notes.List))
 					}
 					ebookStatCard(c, "笔记", noteCount)
-				})
-
-				// 下载
-				ui.Column(c).Gap(10).Children(func() {
-					sectionHeader(c, icon("download"), "下载", nil)
-					ui.Row(c).Gap(10).Children(func() {
-						ui.Button(c, "下载 HTML").OnClick(func() { a.startEbookDownload(enid, d.Title, 1) })
-						ui.Button(c, "下载 PDF").OnClick(func() { a.startEbookDownload(enid, d.Title, 2) })
-						ui.Button(c, "下载 EPUB").OnClick(func() { a.startEbookDownload(enid, d.Title, 3) })
-					})
-					ui.Text(c, "整本下载耗时较长，进度在「下载管理」查看").FontSize(fontCaption).TextColor(t.TextMuted)
 				})
 
 				if d.BookIntro != "" {
