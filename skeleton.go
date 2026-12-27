@@ -17,7 +17,7 @@ func bar(c *ui.Context, w, h float32) {
 func skeletonRows(c *ui.Context, n int) {
 	t := c.Theme()
 	for i := 0; i < n; i++ {
-		ui.Row(c).Padding(8, 4).Gap(14).AlignItems(ui.Center).Children(func() {
+		ui.Row(c).Padding(spaceMD, spaceXS).Gap(spaceMD).AlignItems(ui.Center).Children(func() {
 			ui.Box(c).Size(56, 56).Radius(4).Background(t.Surface)
 			ui.Column(c).Gap(6).Grow(1).Children(func() {
 				bar(c, 220, 13)
@@ -31,11 +31,11 @@ func skeletonRows(c *ui.Context, n int) {
 func skeletonCards(c *ui.Context, cols, rows int, coverH float32) {
 	t := c.Theme()
 	for r := 0; r < rows; r++ {
-		ui.Row(c).Gap(12).Padding(2).AlignItems(ui.Stretch).Children(func() {
+		ui.Row(c).Gap(spaceMD).Padding(2).AlignItems(ui.Stretch).Children(func() {
 			for k := 0; k < cols; k++ {
 				ui.Column(c).Grow(1).Radius(4).Background(t.Surface).Children(func() {
 					ui.Box(c).Height(coverH).Radius(4).Background(t.Border).Children(func() {})
-					ui.Column(c).Padding(8, 10, 10, 10).Gap(6).Children(func() {
+					ui.Column(c).Padding(spaceMD, spaceLG, spaceMD, spaceLG).Gap(6).Children(func() {
 						bar(c, 150, 13)
 						bar(c, 100, 11)
 					})
@@ -48,7 +48,7 @@ func skeletonCards(c *ui.Context, cols, rows int, coverH float32) {
 // skeletonStatCards 概览卡骨架：n 张数值卡。
 func skeletonStatCards(c *ui.Context, n int) {
 	t := c.Theme()
-	ui.Row(c).Gap(12).Children(func() {
+	ui.Row(c).Gap(spaceMD).Children(func() {
 		for i := 0; i < n; i++ {
 			ui.Column(c).Gap(6).Padding(16, 18).Radius(4).Background(t.Surface).Grow(1).Children(func() {
 				bar(c, 60, 17)
@@ -61,9 +61,9 @@ func skeletonStatCards(c *ui.Context, n int) {
 // skeletonHeader 课程详情头部骨架：封面块 + 文字条。
 func skeletonHeader(c *ui.Context) {
 	t := c.Theme()
-	ui.Row(c).Gap(16).Children(func() {
+	ui.Row(c).Gap(spaceLG).Children(func() {
 		ui.Box(c).Size(84, 112).Radius(4).Background(t.Surface)
-		ui.Column(c).Gap(8).Grow(1).Padding(4, 0).Children(func() {
+		ui.Column(c).Gap(spaceSM).Grow(1).Padding(spaceSM, 0).Children(func() {
 			bar(c, 240, 18)
 			bar(c, 180, 12)
 			bar(c, 120, 12)

@@ -74,9 +74,9 @@ func (a *app) purchasedPage(c *ui.Context, cat string) {
 		sub = fmt.Sprintf("共 %d 项", total)
 	}
 
-	ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(14).Children(func() {
+	ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(spaceMD).Children(func() {
 		// 标题行：标题 + 加载小转圈 + 数量 + 视图切换
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
+		ui.Row(c).Gap(spaceMD).AlignItems(ui.Center).Children(func() {
 			ui.Text(c, cfg.title).FontSize(fontHeading).FontWeight(weightSemibold).Grow(1)
 			if s.loading && len(s.items) > 0 {
 				ui.Spinner(c)
@@ -95,7 +95,7 @@ func (a *app) purchasedPage(c *ui.Context, cat string) {
 
 		// 分组模式条 / 二级筛选 chips
 		if s.groupActive {
-			ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
+			ui.Row(c).Gap(spaceMD).AlignItems(ui.Center).Children(func() {
 				ui.Button(c, "返回全部").OnClick(func() {
 					s.groupActive = false
 					s.groupID = 0
@@ -107,7 +107,7 @@ func (a *app) purchasedPage(c *ui.Context, cat string) {
 				}
 			})
 		} else if len(s.filters) > 0 {
-			ui.Row(c).Wrap().Gap(8).Children(func() {
+			ui.Row(c).Wrap().Gap(spaceSM).Children(func() {
 				for _, f := range s.filters {
 					label := f.Name
 					if f.ShowCount && f.Count > 0 {
@@ -125,7 +125,7 @@ func (a *app) purchasedPage(c *ui.Context, cat string) {
 
 		switch {
 		case s.err != "":
-			ui.Column(c).Fill().Center().Gap(12).Grow(1).Children(func() {
+			ui.Column(c).Fill().Center().Gap(spaceMD).Grow(1).Children(func() {
 				ui.Text(c, "加载失败").TextColor(t.TextMuted)
 				ui.Text(c, s.err).FontSize(fontBody).TextColor(t.TextMuted).MaxWidth(480).TextAlign(ui.Center)
 				ui.Button(c, "重试").OnClick(func() { a.loadPurchased(cat, true) })
@@ -134,14 +134,14 @@ func (a *app) purchasedPage(c *ui.Context, cat string) {
 			skeletonCards(c, 4, 2, 150)
 		default:
 			ui.Scroll(c).Grow(1).Children(func() {
-				ui.Column(c).Fill().Gap(12).Padding(0, 0, 24, 0).Children(func() {
+				ui.Column(c).Fill().Gap(spaceMD).Padding(0, 0, 24, 0).Children(func() {
 					if listView {
 						a.purchasedRows(c, cat, s, cfg)
 					} else {
 						a.purchasedCardGrid(c, cat, s, cfg)
 					}
 					if len(s.items) == 0 {
-						ui.Column(c).Fill().Center().Gap(8).Padding(40).Children(func() {
+						ui.Column(c).Fill().Center().Gap(spaceSM).Padding(40).Children(func() {
 							ui.Text(c, cfg.empty).FontSize(fontBody)
 							if cat == services.CateAce {
 								ui.Text(c, "锦囊在应用内仅作展示").FontSize(fontBody).TextColor(t.TextMuted)
@@ -182,7 +182,7 @@ func (a *app) purchasedCardGrid(c *ui.Context, cat string, s *purchasedState, cf
 	}
 	for r := 0; r*cols < len(s.items); r++ {
 		start := r * cols
-		ui.Row(c).Gap(12).Padding(2).AlignItems(ui.Stretch).Children(func() {
+		ui.Row(c).Gap(spaceMD).Padding(2).AlignItems(ui.Stretch).Children(func() {
 			for k := start; k < start+cols; k++ {
 				if k >= len(s.items) {
 					ui.Box(c).Grow(1)
@@ -197,7 +197,7 @@ func (a *app) purchasedCardGrid(c *ui.Context, cat string, s *purchasedState, cf
 				card.Children(func() {
 					ui.Column(c).Children(func() {
 						purchasedCover(c, a, it, 0, coverH, 8, ebook)
-						ui.Column(c).Padding(10, 12, 12, 12).Gap(6).Children(func() {
+						ui.Column(c).Padding(spaceMD, spaceLG, spaceMD, spaceLG).Gap(6).Children(func() {
 							purchasedBadge(c, cfg.itemLabel, it, t)
 							ui.Text(c, purchasedTitle(it)).FontSize(fontTitle).MaxLines(2)
 							if intro := purchasedIntro(it); intro != "" {
@@ -208,7 +208,7 @@ func (a *app) purchasedCardGrid(c *ui.Context, cat string, s *purchasedState, cf
 								ui.Progress(c, float64(p)/100)
 							}
 							if interactive {
-								ui.Row(c).Gap(8).Padding(4, 0, 0, 0).Children(func() {
+								ui.Row(c).Gap(spaceSM).Padding(4, 0, 0, 0).Children(func() {
 									a.purchasedActions(c, cat, it)
 								})
 							}
@@ -236,10 +236,10 @@ func (a *app) purchasedRows(c *ui.Context, cat string, s *purchasedState, cfg pu
 			row = row.OnClick(func() { a.openPurchasedItem(cat, it) })
 		}
 		row.Children(func() {
-			ui.Row(c).Padding(12).Gap(14).AlignItems(ui.Center).Children(func() {
+			ui.Row(c).Padding(spaceMD).Gap(spaceMD).AlignItems(ui.Center).Children(func() {
 				purchasedCover(c, a, it, coverW, coverH, 8, ebook)
 				ui.Column(c).Gap(6).Grow(1).Children(func() {
-					ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+					ui.Row(c).Gap(spaceSM).AlignItems(ui.Center).Children(func() {
 						purchasedBadge(c, cfg.itemLabel, it, t)
 						ui.Text(c, purchasedTitle(it)).FontSize(fontBody).Grow(1).NoWrap()
 					})
@@ -251,7 +251,7 @@ func (a *app) purchasedRows(c *ui.Context, cat string, s *purchasedState, cfg pu
 						ui.Progress(c, float64(p)/100)
 					}
 					if interactive {
-						ui.Row(c).Gap(8).Padding(2, 0, 0, 0).Children(func() {
+						ui.Row(c).Gap(spaceSM).Padding(2, 0, 0, 0).Children(func() {
 							a.purchasedActions(c, cat, it)
 						})
 					}

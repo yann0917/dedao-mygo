@@ -25,12 +25,12 @@ func (a *app) searchPage(c *ui.Context) {
 	s := &a.search
 	t := c.Theme()
 
-	ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(18).Children(func() {
+	ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(spaceXL).Children(func() {
 		ui.SearchField(c, &s.query).Placeholder("搜索课程 / 电子书 / 听书")
 
 		if s.query != "" {
 			// 联想结果
-			ui.Column(c).Gap(8).Children(func() {
+			ui.Column(c).Gap(spaceSM).Children(func() {
 				switch {
 				case s.sugErr != "":
 					ui.Text(c, "联想失败："+s.sugErr).FontSize(fontCaption).TextColor(t.TextMuted)
@@ -41,11 +41,11 @@ func (a *app) searchPage(c *ui.Context) {
 				default:
 					for i := range s.sugs {
 						it := s.sugs[i]
-						ui.Row(c.Key(it.GoodsID)).Gap(12).AlignItems(ui.Center).Padding(5, 2).
+						ui.Row(c.Key(it.GoodsID)).Gap(spaceMD).AlignItems(ui.Center).Padding(spaceSM, spaceXS).
 							OnClick(func() { a.openProduct(it.Type, it.Extra.Enid) }).
 							Children(func() {
 								cover(c, a, it.Extra.Image, 40, 40, 6)
-								ui.Column(c).Gap(4).Grow(1).Children(func() {
+								ui.Column(c).Gap(spaceXS).Grow(1).Children(func() {
 									ui.Text(c, it.Title).FontSize(fontTitle).NoWrap()
 									sub := it.Author
 									if sub == "" {
@@ -64,7 +64,7 @@ func (a *app) searchPage(c *ui.Context) {
 			})
 		} else {
 			// 热搜
-			ui.Column(c).Gap(12).Children(func() {
+			ui.Column(c).Gap(spaceMD).Children(func() {
 				sectionHeader(c, icon("flame"), "热搜榜", nil)
 				switch {
 				case s.hotErr != "":
@@ -76,7 +76,7 @@ func (a *app) searchPage(c *ui.Context) {
 						g := &s.hot.RecommendMap[gi]
 						for i := range g.List {
 							it := g.List[i]
-							ui.Row(c).Gap(12).AlignItems(ui.Center).Padding(4, 0).
+							ui.Row(c).Gap(spaceMD).AlignItems(ui.Center).Padding(spaceSM, 0).
 								OnClick(func() { s.query = it.Name; a.loadSuggest() }).
 								Children(func() {
 									ui.Textf(c, "%d", it.Rank).FontSize(fontBody).TextColor(t.TextMuted).Width(22)

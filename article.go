@@ -45,7 +45,7 @@ func (a *app) articlePage(c *ui.Context, r *ui.Route) {
 
 	switch {
 	case s.err != "":
-		ui.Column(c).Fill().Center().Gap(12).Children(func() {
+		ui.Column(c).Fill().Center().Gap(spaceMD).Children(func() {
 			ui.Text(c, "加载失败").TextColor(t.TextMuted)
 			ui.Text(c, s.err).FontSize(fontBody).TextColor(t.TextMuted).MaxWidth(480).TextAlign(ui.Center)
 			ui.Button(c, "重试").OnClick(func() { a.loadArticle(s.enid, s.aType, s.classEnid) })
@@ -55,7 +55,7 @@ func (a *app) articlePage(c *ui.Context, r *ui.Route) {
 	case s.md != "":
 		ui.Column(c).Fill().Padding(spaceLG, space2XL).Gap(spaceLG).Children(func() {
 			if s.info != nil && (s.info.PrevArticleEnid != "" || s.info.NextArticleEnid != "") {
-				ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
+				ui.Row(c).Gap(spaceMD).AlignItems(ui.Center).Children(func() {
 					if s.info.PrevArticleEnid != "" {
 						ui.Button(c, "上一篇").OnClick(func() {
 							a.router.Push("/article/" + s.info.PrevArticleEnid + "?class=" + s.classEnid)

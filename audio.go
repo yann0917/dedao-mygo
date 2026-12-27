@@ -41,13 +41,13 @@ func (a *app) audioPage(c *ui.Context, enid string) {
 
 	switch {
 	case s.err != "":
-		ui.Column(c).Fill().Center().Gap(12).Children(func() {
+		ui.Column(c).Fill().Center().Gap(spaceMD).Children(func() {
 			ui.Text(c, "加载失败").TextColor(t.TextMuted)
 			ui.Text(c, s.err).FontSize(fontBody).TextColor(t.TextMuted).MaxWidth(480).TextAlign(ui.Center)
 			ui.Button(c, "重试").OnClick(func() { a.loadAudio(enid) })
 		})
 	case s.detail == nil && s.loading:
-		ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(20).Children(func() {
+		ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(spaceLG).Children(func() {
 			skeletonHeader(c)
 			skeletonRows(c, 3)
 		})
@@ -55,14 +55,14 @@ func (a *app) audioPage(c *ui.Context, enid string) {
 		d := s.detail
 		ui.Scroll(c).Grow(1).Children(func() {
 			ui.Column(c).Fill().Gap(20).Padding(spaceXL, space2XL, space2XL, space2XL).Children(func() {
-				ui.Row(c).Gap(20).Children(func() {
+				ui.Row(c).Gap(spaceLG).Children(func() {
 					cover(c, a, firstNonEmpty(d.IndexImg, d.Icon), 96, 96, 8)
-					ui.Column(c).Gap(8).Grow(1).Children(func() {
+					ui.Column(c).Gap(spaceSM).Grow(1).Children(func() {
 						ui.Text(c, d.Title).FontSize(fontHeading).FontWeight(weightSemibold)
 						if d.ShareTitle != "" && d.ShareTitle != d.Title {
 							ui.Text(c, d.ShareTitle).FontSize(fontBody).TextColor(t.TextMuted).MaxLines(2)
 						}
-						ui.Row(c).Gap(12).Children(func() {
+						ui.Row(c).Gap(spaceMD).Children(func() {
 							if d.Duration > 0 {
 								ui.Textf(c, "时长 %02d:%02d", d.Duration/60, d.Duration%60).FontSize(fontCaption).TextColor(t.TextMuted)
 							}
@@ -82,7 +82,7 @@ func (a *app) audioPage(c *ui.Context, enid string) {
 							}
 						})
 						// 徽标：会员 / 可播放
-						ui.Row(c).Gap(8).Children(func() {
+						ui.Row(c).Gap(spaceSM).Children(func() {
 							if d.IsVIP {
 								audioBadge(c, "会员内容", t)
 							}
@@ -125,9 +125,9 @@ func (a *app) audioPage(c *ui.Context, enid string) {
 				}
 
 				// 下载
-				ui.Column(c).Gap(12).Children(func() {
+				ui.Column(c).Gap(spaceMD).Children(func() {
 					sectionHeader(c, icon("download"), "下载", nil)
-					ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
+					ui.Row(c).Gap(spaceMD).AlignItems(ui.Center).Children(func() {
 						ui.Segmented(c, &s.dlType, "MP3 音频", "文稿 PDF", "文稿 Markdown")
 						ui.PrimaryButton(c, "开始下载").Disabled(!d.HasPlayAuth).OnClick(func() {
 							a.startOdobDownload(enid, d.Title, s.dlType+1)
@@ -197,7 +197,7 @@ func (a *app) transcriptSection(c *ui.Context, d *services.Audio) {
 
 	switch {
 	case s.transcriptErr != "":
-		ui.Column(c).Gap(8).Children(func() {
+		ui.Column(c).Gap(spaceSM).Children(func() {
 			ui.Text(c, "文稿加载失败："+s.transcriptErr).FontSize(fontCaption).TextColor(t.TextMuted)
 			ui.Button(c, "重试").OnClick(a.loadTranscript)
 		})

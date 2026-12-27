@@ -2,7 +2,7 @@ package utils
 
 import (
 	"bufio"
-	"crypto/md5"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"io"
@@ -255,8 +255,10 @@ func WriteFileWithTrunc(filename, content string) (err error) {
 
 }
 
-func MD5str(s string) string {
-	return fmt.Sprintf("%x", md5.Sum([]byte(s)))
+// Sha256str 字符串的 SHA-256 十六进制摘要。用于缓存文件名/去重键等
+// 非加密场景的确定性命名。
+func Sha256str(s string) string {
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(s)))
 }
 
 func TimeCost(start time.Time) {

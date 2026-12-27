@@ -1,9 +1,10 @@
 package main
 
-// 界面按 Minimalism & Swiss 风格做（与 course-downloader 同一套规范）：
-// 高对比的近黑文字、浅细的分割线、靠留白分组，不用大圆角，
-// 也不把什么都做成按钮。「编辑感」靠字号层级和字重实现：
-// 标题 17/600，正文 13/400，小字 12/400，字重只用 400 / 500 / 600 三档。
+// 界面按 Minimalism & Swiss 风格做：高对比的近黑文字、浅细的分割线、
+// 靠留白分组，不用大圆角，也不把什么都做成按钮。
+// dedao 是阅读产品，字阶与间距按阅读尺度定：
+// 页题 20/600、区块题 17/600、正文 15/400、次级 13、脚注 12，
+// 字重只用 400 / 500 / 600 三档。
 //
 // 颜色主体跟随系统主题（浅色/深色），只有得到品牌的朱砂红做强调
 // （主按钮、选中短线、进度），平台色不铺开用。
@@ -12,15 +13,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// 间距刻度（density 8）：2 / 4 / 8 / 12 / 16 / 24 / 32。
+// 间距刻度：3 / 6 / 10 / 16 / 20 / 28 / 36。
+// 字阶升到正文 15 后，间距同步放宽一档（字大距小曾整体发挤）。
 const (
-	spaceXXS = 2
-	spaceXS  = 4
-	spaceSM  = 8
-	spaceMD  = 12
-	spaceLG  = 16
-	spaceXL  = 24
-	space2XL = 32
+	spaceXXS = 3
+	spaceXS  = 6
+	spaceSM  = 10
+	spaceMD  = 16
+	spaceLG  = 20
+	spaceXL  = 28
+	space2XL = 36
 )
 
 // 字号刻度（阅读产品）。全局主题字号对齐到正文：
@@ -72,6 +74,8 @@ func (a *app) applyTheme(c *ui.Context) {
 	// 全局字号对齐到正文：原生控件（按钮/侧栏/输入框）与内容同尺寸。
 	// 只允许对齐或更高——低于默认（14）会把控件一起压小（曾致整体字小发挤）。
 	t.FontSize = fontBody
+	// 控件内部的节奏（侧栏条目/按钮/表单行）随字阶放宽（mygo 默认 4）。
+	t.Spacing = 5
 	t.Radius = 4 // Swiss 风格要利落的角
 	if !t.Dark {
 		t.Background = ui.Hex("#fafafa")

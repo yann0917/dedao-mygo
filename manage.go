@@ -50,8 +50,8 @@ func (a *app) managePage(c *ui.Context) {
 	t := c.Theme()
 	ts := &s.tabs[s.tab]
 
-	ui.Column(c).Fill().Padding(spaceLG, space2XL).Gap(12).Children(func() {
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
+	ui.Column(c).Fill().Padding(spaceLG, space2XL).Gap(spaceMD).Children(func() {
+		ui.Row(c).Gap(spaceMD).AlignItems(ui.Center).Children(func() {
 			ui.Text(c, "已购管理").FontSize(fontHeading).FontWeight(weightSemibold).Grow(1)
 			if ts.loading {
 				ui.Spinner(c)
@@ -75,7 +75,7 @@ func (a *app) managePage(c *ui.Context) {
 
 		// 筛选 / 分组条
 		if ts.groupMode {
-			ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
+			ui.Row(c).Gap(spaceMD).AlignItems(ui.Center).Children(func() {
 				ui.Button(c, "返回全部").OnClick(func() {
 					ts.groupMode = false
 					ts.groupID = 0
@@ -87,7 +87,7 @@ func (a *app) managePage(c *ui.Context) {
 				}
 			})
 		} else if len(ts.filters) > 0 {
-			ui.Row(c).Wrap().Gap(8).Children(func() {
+			ui.Row(c).Wrap().Gap(spaceSM).Children(func() {
 				for _, f := range ts.filters {
 					label := f.Name
 					if f.ShowCount && f.Count > 0 {
@@ -105,7 +105,7 @@ func (a *app) managePage(c *ui.Context) {
 
 		switch {
 		case ts.err != "":
-			ui.Column(c).Fill().Center().Gap(12).Grow(1).Children(func() {
+			ui.Column(c).Fill().Center().Gap(spaceMD).Grow(1).Children(func() {
 				ui.Text(c, "加载失败").TextColor(t.TextMuted)
 				ui.Text(c, ts.err).FontSize(fontBody).TextColor(t.TextMuted).MaxWidth(480).TextAlign(ui.Center)
 				ui.Button(c, "重试").OnClick(func() { a.loadManage(s.tab, true) })
@@ -113,7 +113,7 @@ func (a *app) managePage(c *ui.Context) {
 		case ts.items == nil && ts.loading:
 			ui.Column(c).Fill().Center().Grow(1).Children(func() { ui.Spinner(c) })
 		case len(ts.items) == 0:
-			ui.Column(c).Fill().Center().Gap(8).Grow(1).Children(func() {
+			ui.Column(c).Fill().Center().Gap(spaceSM).Grow(1).Children(func() {
 				ui.Text(c, "这个分类下还没有内容").FontSize(fontBody)
 			})
 		default:
@@ -135,11 +135,11 @@ func (a *app) manageTable(c *ui.Context, s *manageState, ts *manageTabState) {
 
 	ui.List(c, nil, len(ts.items), func(i int) {
 		it := &ts.items[i]
-		ui.Row(c.Key(manageItemKey(it))).Padding(10, 4).Gap(14).AlignItems(ui.Center).Children(func() {
+		ui.Row(c.Key(manageItemKey(it))).Padding(spaceMD, spaceXS).Gap(spaceMD).AlignItems(ui.Center).Children(func() {
 			// 内容列
 			cover(c, a, it.Icon, 52, 52, 6)
-			ui.Column(c).Gap(4).Grow(1).Children(func() {
-				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+			ui.Column(c).Gap(spaceXS).Grow(1).Children(func() {
+				ui.Row(c).Gap(spaceSM).AlignItems(ui.Center).Children(func() {
 					ui.Text(c, purchasedTitle(it)).FontSize(fontTitle).Grow(1).NoWrap()
 					purchasedBadge(c, cfg.itemLabel, it, t)
 					if it.Type == 1013 {
@@ -152,7 +152,7 @@ func (a *app) manageTable(c *ui.Context, s *manageState, ts *manageTabState) {
 				}
 			})
 			// 状态列
-			ui.Column(c).Width(140).Gap(4).Children(func() {
+			ui.Column(c).Width(140).Gap(spaceXS).Children(func() {
 				switch {
 				case it.IsGroup:
 					ui.Textf(c, "%d 项内容", it.CourseNum).FontSize(fontCaption).TextColor(t.TextMuted)
@@ -166,7 +166,7 @@ func (a *app) manageTable(c *ui.Context, s *manageState, ts *manageTabState) {
 				}
 			})
 			// 操作列
-			ui.Row(c).Gap(8).Children(func() {
+			ui.Row(c).Gap(spaceSM).Children(func() {
 				a.manageActions(c, cat, ts, it)
 			})
 		})
@@ -232,7 +232,7 @@ func (a *app) managePager(c *ui.Context, s *manageState, ts *manageTabState) {
 	if totalPages <= 1 && ts.size == manageDefaultSize {
 		return
 	}
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Center().Children(func() {
+	ui.Row(c).Gap(spaceMD).AlignItems(ui.Center).Center().Children(func() {
 		ui.Text(c, "每页").FontSize(fontCaption).TextColor(t.TextMuted)
 		idx := 0
 		switch ts.size {

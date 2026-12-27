@@ -60,12 +60,12 @@ func (a *app) homePage(c *ui.Context) {
 	t := c.Theme()
 
 	ui.Scroll(c).Grow(1).Children(func() {
-		ui.Column(c).Fill().Gap(18).Padding(spaceXL, space2XL, space2XL, space2XL).Children(func() {
+		ui.Column(c).Fill().Gap(spaceXL).Padding(spaceXL, space2XL, space2XL, space2XL).Children(func() {
 			// 用户卡片
 			if a.user != nil {
-				ui.Row(c).Gap(16).AlignItems(ui.Center).Children(func() {
+				ui.Row(c).Gap(spaceLG).AlignItems(ui.Center).Children(func() {
 					cover(c, a, a.user.Avatar, 46, 46, 23)
-					ui.Column(c).Gap(4).Children(func() {
+					ui.Column(c).Gap(spaceXS).Children(func() {
 						ui.Text(c, a.user.Nickname).FontSize(fontHeading).FontWeight(weightSemibold)
 						ui.Textf(c, "连续学习 %d 天 · 今日 %d 分钟",
 							a.user.StudySerialDays, (a.user.TodayStudyTime+30)/60).
@@ -89,7 +89,7 @@ func (a *app) homePage(c *ui.Context) {
 func (a *app) freeSection(c *ui.Context) {
 	s := &a.home
 	t := c.Theme()
-	ui.Column(c).Gap(12).Children(func() {
+	ui.Column(c).Gap(spaceMD).Children(func() {
 		sectionHeader(c, icon("gift"), "免费专区", nil)
 		switch {
 		case s.freeErr != "":
@@ -99,11 +99,11 @@ func (a *app) freeSection(c *ui.Context) {
 		default:
 			for i := range s.freeRes.List {
 				r := &s.freeRes.List[i]
-				ui.Row(c.Key(r.Enid)).Gap(16).AlignItems(ui.Center).Padding(4, 0).OnClick(func() {
+				ui.Row(c.Key(r.Enid)).Gap(spaceLG).AlignItems(ui.Center).Padding(spaceSM, 0).OnClick(func() {
 					a.openProduct(r.ProductType, r.Enid)
 				}).Children(func() {
 					cover(c, a, r.Logo, 44, 44, 6)
-					ui.Column(c).Gap(4).Grow(1).Children(func() {
+					ui.Column(c).Gap(spaceXS).Grow(1).Children(func() {
 						ui.Text(c, r.Name).FontSize(fontTitle).NoWrap()
 						if r.Intro != "" {
 							ui.Text(c, r.Intro).FontSize(fontCaption).TextColor(t.TextMuted).MaxLines(1)
@@ -146,7 +146,7 @@ func (a *app) labelSection(c *ui.Context, sec homeSection) {
 		sel, secIcon, nType = &s.ebookLabel, icon("book-open"), 2
 	}
 
-	ui.Column(c).Gap(12).Children(func() {
+	ui.Column(c).Gap(spaceMD).Children(func() {
 		sectionHeader(c, secIcon, title, func() {
 			if (sec == homeSectionCourse && s.switchingCourse) || (sec == homeSectionEbook && s.switchingEbook) {
 				ui.Spinner(c)
@@ -164,7 +164,7 @@ func (a *app) labelSection(c *ui.Context, sec homeSection) {
 		default:
 			// label chips 放区块头右侧（webui 同款）
 			if labels != nil && len(labels.List) > 0 {
-				ui.Row(c).Wrap().Gap(8).Children(func() {
+				ui.Row(c).Wrap().Gap(spaceSM).Children(func() {
 					for i, nav := range labels.List {
 						ii := i
 						if chip(c, nav.Name, ii == *sel) {
@@ -226,7 +226,7 @@ func (a *app) shelfGrid(c *ui.Context, cont *services.SunflowerContent, cols int
 	// 先构建行测量，行又只在可见时构建，死锁成 0 高度（卡片全部消失）。
 	for r := 0; r*cols < len(items); r++ {
 		start := r * cols
-		ui.Row(c).Gap(12).Padding(2).AlignItems(ui.Stretch).Children(func() {
+		ui.Row(c).Gap(spaceMD).Padding(2).AlignItems(ui.Stretch).Children(func() {
 			for k := start; k < start+cols; k++ {
 				if k >= len(items) {
 					ui.Box(c).Grow(1) // 末行补位保持对齐
@@ -253,7 +253,7 @@ func (a *app) shelfGrid(c *ui.Context, cont *services.SunflowerContent, cols int
 									a.fetchImage(imgURL) // 首次触发后台加载
 								}
 							}
-							ui.Column(c).Padding(8, 10, 10, 10).Gap(4).Children(func() {
+							ui.Column(c).Padding(spaceMD, spaceLG, spaceMD, spaceLG).Gap(spaceXS).Children(func() {
 								ui.Text(c, p.Title).FontSize(fontBody).MaxLines(2)
 								if ebook {
 									if len(p.AuthorList) > 0 {

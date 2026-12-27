@@ -171,9 +171,9 @@ func (a *app) toggleSidebarFold() {
 // 底部账号区 + 主题 / 退出 / 折叠。
 func (a *app) sidebar(c *ui.Context) {
 	fold := a.prefs.SidebarFold
-	width := float32(200)
+	width := float32(216)
 	if fold {
-		width = 56
+		width = 60
 	}
 	nav := a.navActivePath()
 

@@ -77,7 +77,7 @@ func (a *app) courseArticlesPage(c *ui.Context, r *ui.Route) {
 
 			// 文章列表（纯滚动 Column，手动分页）
 			ui.Scroll(c).Grow(1).Children(func() {
-				ui.Column(c).Fill().Gap(8).Padding(12, 0, 24, 0).Children(func() {
+				ui.Column(c).Fill().Gap(spaceSM).Padding(12, 0, 24, 0).Children(func() {
 					for i := range s.items {
 						it := &s.items[i]
 						a.courseArticleRow(c, s, i, it)
@@ -114,12 +114,12 @@ func (a *app) courseArticleRow(c *ui.Context, s *courseArticlesState, i int, it 
 	t := c.Theme()
 	kind := articleKind(&it.ArticleBase)
 	ui.Box(c.Key(it.Enid)).Children(func() {
-		ui.Row(c).Padding(10, 14).Gap(12).AlignItems(ui.Center).Children(func() {
+		ui.Row(c).Padding(spaceMD, spaceLG).Gap(spaceMD).AlignItems(ui.Center).Children(func() {
 			// 序号
 			ui.Textf(c, "%d", i+1).FontSize(fontBody).TextColor(t.TextMuted).Width(26).TextAlign(ui.Center)
 			kindIcon(c, kind)
-			ui.Column(c).Gap(4).Grow(1).Children(func() {
-				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+			ui.Column(c).Gap(spaceXS).Grow(1).Children(func() {
+				ui.Row(c).Gap(spaceSM).AlignItems(ui.Center).Children(func() {
 					ui.Text(c, it.Title).FontSize(fontTitle).Grow(1).NoWrap()
 					if it.IsRead {
 						courseBadge(c, "已读", t)
@@ -128,7 +128,7 @@ func (a *app) courseArticleRow(c *ui.Context, s *courseArticlesState, i int, it 
 						courseBadge(c, "试读", t)
 					}
 				})
-				ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
+				ui.Row(c).Gap(spaceMD).AlignItems(ui.Center).Children(func() {
 					if it.PublishTime > 0 {
 						ui.Text(c, time.Unix(int64(it.PublishTime), 0).Format("2006-01-02")).
 							FontSize(12).TextColor(t.TextMuted)
@@ -139,7 +139,7 @@ func (a *app) courseArticleRow(c *ui.Context, s *courseArticlesState, i int, it 
 				})
 			})
 			// 操作
-			ui.Row(c).Gap(8).Children(func() {
+			ui.Row(c).Gap(spaceSM).Children(func() {
 				if kind == "audio" {
 					idx := i
 					ui.Button(c, "播放").OnClick(func() { a.playCourseArticleAt(idx) })

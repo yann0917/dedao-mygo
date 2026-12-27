@@ -75,8 +75,8 @@ func (a *app) algoPage(c *ui.Context) {
 	s := &a.algo
 	t := c.Theme()
 
-	ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(16).Children(func() {
-		ui.Row(c).AlignItems(ui.Center).Gap(12).Children(func() {
+	ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(spaceLG).Children(func() {
+		ui.Row(c).AlignItems(ui.Center).Gap(spaceMD).Children(func() {
 			ui.Text(c, "分类发现").FontSize(fontHeading).FontWeight(weightSemibold).Grow(1)
 			if s.loading && len(s.products) > 0 {
 				ui.Spinner(c) // 切筛选保留旧列表，头部小转圈
@@ -87,7 +87,7 @@ func (a *app) algoPage(c *ui.Context) {
 		})
 
 		if s.err != "" {
-			ui.Column(c).Fill().Center().Gap(12).Grow(1).Children(func() {
+			ui.Column(c).Fill().Center().Gap(spaceMD).Grow(1).Children(func() {
 				ui.Text(c, "加载失败").TextColor(t.TextMuted)
 				ui.Text(c, s.err).FontSize(fontBody).TextColor(t.TextMuted).MaxWidth(480).TextAlign(ui.Center)
 				ui.Button(c, "重试").OnClick(func() { a.loadAlgo(true) })
@@ -116,7 +116,7 @@ func (a *app) algoFilters(c *ui.Context) {
 		if idx < 0 {
 			idx = 0
 		}
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
+		ui.Row(c).Gap(spaceMD).AlignItems(ui.Center).Children(func() {
 			ui.Segmented(c, &idx, names...)
 		})
 		if idx < len(values) && values[idx] != s.productType {
@@ -196,7 +196,7 @@ func (a *app) algoGrid(c *ui.Context) {
 		cols := 2
 		rows := (len(s.products) + cols - 1) / cols
 		ui.List(c, nil, rows, func(r int) {
-			ui.Row(c).Gap(12).Padding(2).Children(func() {
+			ui.Row(c).Gap(spaceMD).Padding(2).Children(func() {
 				for k := r * cols; k < r*cols+cols; k++ {
 					if k < len(s.products) {
 						a.algoCard(c, &s.products[k])
@@ -226,17 +226,17 @@ func (a *app) algoCard(c *ui.Context, item *services.AlgoProduct) {
 	ui.Box(c.Key(item.IdOut)).Grow(1).Padding(12, 0, 12, 0).
 		OnClick(func() { a.openAlgoProduct(item) }).
 		Children(func() {
-			ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
+			ui.Row(c).Gap(spaceMD).AlignItems(ui.Center).Children(func() {
 				cover(c, a, firstNonEmpty(item.IndexImg, item.HorizontalImage), 64, 64, 8)
-				ui.Column(c).Gap(4).Grow(1).Children(func() {
-					ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+				ui.Column(c).Gap(spaceXS).Grow(1).Children(func() {
+					ui.Row(c).Gap(spaceSM).AlignItems(ui.Center).Children(func() {
 						ui.Text(c, item.Name).FontSize(fontTitle).Grow(1).NoWrap()
 						ui.Text(c, itemTypeLabel(item.ItemType)).FontSize(fontCaption).TextColor(t.TextMuted)
 					})
 					if item.Intro != "" {
 						ui.Text(c, item.Intro).FontSize(fontCaption).TextColor(t.TextMuted).MaxLines(1)
 					}
-					ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
+					ui.Row(c).Gap(spaceMD).AlignItems(ui.Center).Children(func() {
 						if item.LearnUserCount > 0 {
 							ui.Textf(c, "%d 人在学", item.LearnUserCount).FontSize(fontCaption).TextColor(t.TextMuted)
 						}

@@ -83,8 +83,8 @@ var typePalette = []ui.Color{
 func (a *app) recentPage(c *ui.Context) {
 	s := &a.recent
 
-	ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(16).Children(func() {
-		ui.Row(c).AlignItems(ui.Center).Gap(16).Children(func() {
+	ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(spaceLG).Children(func() {
+		ui.Row(c).AlignItems(ui.Center).Gap(spaceLG).Children(func() {
 			ui.Row(c).Grow(1).Children(func() {
 				pageHeader(c, "学习记录", "")
 			})
@@ -114,7 +114,7 @@ func (a *app) recentListView(c *ui.Context) {
 
 	switch {
 	case s.err != "" && len(s.list) == 0:
-		ui.Column(c).Fill().Center().Gap(12).Grow(1).Children(func() {
+		ui.Column(c).Fill().Center().Gap(spaceMD).Grow(1).Children(func() {
 			ui.Text(c, "加载失败").TextColor(t.TextMuted)
 			ui.Text(c, s.err).FontSize(fontBody).TextColor(t.TextMuted).MaxWidth(480).TextAlign(ui.Center)
 			ui.Button(c, "重试").OnClick(func() { a.loadRecent(false) })
@@ -125,9 +125,9 @@ func (a *app) recentListView(c *ui.Context) {
 		s.listState.Key = func(i int) any { return s.list[i].Timestamp }
 		list := ui.List(c, &s.listState, len(s.list), func(i int) {
 			it := s.list[i]
-			ui.Row(c).Padding(8, 2).Gap(16).AlignItems(ui.Center).Children(func() {
+			ui.Row(c).Padding(8, 2).Gap(spaceLG).AlignItems(ui.Center).Children(func() {
 				cover(c, a, firstNonEmpty(it.SquareImg, it.IndexImg), 44, 44, 6)
-				ui.Column(c).Gap(4).Grow(1).Children(func() {
+				ui.Column(c).Gap(spaceXS).Grow(1).Children(func() {
 					ui.Text(c, stripHL(it.Title)).FontSize(fontTitle).NoWrap()
 					last := stripHL(it.LastInfo)
 					if last == "" {
@@ -137,8 +137,8 @@ func (a *app) recentListView(c *ui.Context) {
 						ui.Text(c, last).FontSize(fontCaption).TextColor(t.TextMuted).NoWrap()
 					}
 				})
-				ui.Column(c).Gap(4).AlignItems(ui.End).Children(func() {
-					ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+				ui.Column(c).Gap(spaceXS).AlignItems(ui.End).Children(func() {
+					ui.Row(c).Gap(spaceSM).AlignItems(ui.Center).Children(func() {
 						if it.TypeName == "听书" && it.ProductIDHazy != "" {
 							enid := it.ProductIDHazy
 							ui.Button(c, "").OnClick(func() { a.playOdobByEnid(enid) }).Children(func() {
@@ -150,7 +150,7 @@ func (a *app) recentListView(c *ui.Context) {
 					ui.Text(c, time.UnixMilli(it.Timestamp).Format("01-02 15:04")).FontSize(fontCaption).TextColor(t.TextMuted)
 				})
 			})
-		}).Grow(1).Gap(4)
+		}).Grow(1).Gap(spaceXS)
 		list.Children(func() {
 			if len(s.list) == 0 && !s.loading {
 				ui.Text(c, "还没有学习记录").TextColor(t.TextMuted).Padding(24)
@@ -225,7 +225,7 @@ func (a *app) recentStatsView(c *ui.Context) {
 	t := c.Theme()
 
 	if s.statsErr != "" {
-		ui.Column(c).Fill().Center().Gap(12).Grow(1).Children(func() {
+		ui.Column(c).Fill().Center().Gap(spaceMD).Grow(1).Children(func() {
 			ui.Text(c, "统计加载失败").TextColor(t.TextMuted)
 			ui.Text(c, s.statsErr).FontSize(fontBody).TextColor(t.TextMuted).MaxWidth(480).TextAlign(ui.Center)
 			ui.Button(c, "重试").OnClick(a.loadRecentStats)
@@ -247,7 +247,7 @@ func (a *app) recentStatsView(c *ui.Context) {
 	ui.Scroll(c).Grow(1).Children(func() {
 		ui.Column(c).Fill().Gap(20).Padding(2, 2, 24, 2).Children(func() {
 			// 概览卡片
-			ui.Row(c).Gap(12).Children(func() {
+			ui.Row(c).Gap(spaceMD).Children(func() {
 				statCard(c, fmt.Sprint(st.Total), "近 30 天记录").Grow(1)
 				statCard(c, fmt.Sprint(st.ActiveDays), "活跃天数").Grow(1)
 				statCard(c, fmt.Sprintf("%d%%", st.FinishRate), "完成率").Grow(1)
@@ -319,7 +319,7 @@ func (a *app) typeBars(c *ui.Context, types []recentNameCount) {
 				ui.Textf(c, "%d", tp.Count).NoWrap().FontSize(fontCaption).TextColor(t.TextMuted)
 			})
 		}
-	}).Height(float32(len(types))*26 + 8).Gap(8)
+	}).Height(float32(len(types))*26 + 8).Gap(spaceSM)
 }
 
 // dailyBars 近 14 天：竖向条 + 日期轴。
@@ -352,7 +352,7 @@ func (a *app) dailyBars(c *ui.Context, days []recentDayCount) {
 				ui.Textf(c, "%d", d.Count).NoWrap().FontSize(fontCaption).TextColor(t.TextMuted)
 			})
 		}
-	}).Height(150).Gap(8)
+	}).Height(150).Gap(spaceSM)
 }
 
 // hourBars 学习时段：仅非 0 小时，横向条。
@@ -382,7 +382,7 @@ func (a *app) hourBars(c *ui.Context, hours []recentHourCount) {
 				ui.Textf(c, "%d", h.Count).NoWrap().FontSize(fontCaption).TextColor(t.TextMuted)
 			})
 		}
-	}).Height(float32(len(hours))*24 + 8).Gap(8)
+	}).Height(float32(len(hours))*24 + 8).Gap(spaceSM)
 }
 
 // loadRecentStats 翻页拉满 30 天窗口后聚合，算法同 webui getRecentStats。

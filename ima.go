@@ -139,7 +139,7 @@ func (a *app) imaDialogView(c *ui.Context) {
 	s := &a.ima
 	t := c.Theme()
 
-	ui.Column(c).Gap(12).Children(func() {
+	ui.Column(c).Gap(spaceMD).Children(func() {
 		// 标题 + 目标切换
 		ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
 			name := s.title
@@ -354,13 +354,13 @@ func (a *app) imaSettingsCard(c *ui.Context) {
 	s := &a.ima
 	t := c.Theme()
 
-	ui.Column(c).Gap(8).Children(func() {
+	ui.Column(c).Gap(spaceSM).Children(func() {
 		sectionHeader(c, icon("send"), "ima 设置", func() {
 			if !s.stLoad && s.st.Source == "" {
 				ui.Button(c, "读取状态").OnClick(a.loadImaStatus)
 			}
 		})
-		ui.Column(c).Gap(8).Padding(spaceSM, 0).Children(func() {
+		ui.Column(c).Gap(spaceSM).Padding(spaceSM, 0).Children(func() {
 			// 状态行
 			ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
 				if !s.stLoad {

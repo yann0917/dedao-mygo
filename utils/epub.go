@@ -2,7 +2,7 @@ package utils
 
 import (
 	"archive/zip"
-	"crypto/sha1"
+	"crypto/sha256"
 	"fmt"
 	"net/http"
 	"os"
@@ -66,7 +66,7 @@ func newEpubDoc(title, author, description, css string) *epubDoc {
 
 // epubUUID 由书名派生确定性 UUID（v5 风格），重复导出同一本书时产物稳定。
 func epubUUID(seed string) string {
-	h := sha1.Sum([]byte(seed))
+	h := sha256.Sum256([]byte(seed))
 	b := h[:]
 	b[6] = (b[6] & 0x0f) | 0x50
 	b[8] = (b[8] & 0x3f) | 0x80

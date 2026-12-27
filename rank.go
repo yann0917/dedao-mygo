@@ -29,12 +29,12 @@ func (a *app) rankPage(c *ui.Context) {
 	s := &a.rank
 	t := c.Theme()
 
-	ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(18).Children(func() {
+	ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(spaceXL).Children(func() {
 		ui.Text(c, "排行榜").FontSize(fontHeading).FontWeight(weightSemibold)
 
 		switch {
 		case s.err != "":
-			ui.Column(c).Fill().Center().Gap(12).Grow(1).Children(func() {
+			ui.Column(c).Fill().Center().Gap(spaceMD).Grow(1).Children(func() {
 				ui.Text(c, "加载失败").TextColor(t.TextMuted)
 				ui.Text(c, s.err).FontSize(fontBody).TextColor(t.TextMuted).MaxWidth(480).TextAlign(ui.Center)
 				ui.Button(c, "重试").OnClick(a.loadRankBase)
@@ -97,11 +97,11 @@ func (a *app) rankBoardView(c *ui.Context, rankType int) {
 		s.listState.Key = func(i int) any { return s.items[i].ProductID }
 		list := ui.List(c, &s.listState, len(s.items), func(i int) {
 			it := &s.items[i]
-			ui.Row(c).Padding(6, 2).Gap(16).AlignItems(ui.Center).Children(func() {
+			ui.Row(c).Padding(spaceSM, spaceXS).Gap(spaceLG).AlignItems(ui.Center).Children(func() {
 				ui.Textf(c, "%d", i+1).FontSize(fontTitle).FontWeight(weightSemibold).
 					TextColor(rankColor(i)).Width(28).TextAlign(ui.Center)
 				cover(c, a, firstNonEmpty(it.IndexImg, it.Logo, it.SquareImg), 44, 44, 6)
-				ui.Column(c).Gap(4).Grow(1).Children(func() {
+				ui.Column(c).Gap(spaceXS).Grow(1).Children(func() {
 					ui.Text(c, it.Title).FontSize(fontTitle).NoWrap()
 					if it.Author != "" {
 						ui.Text(c, it.Author).FontSize(fontCaption).TextColor(t.TextMuted).NoWrap()

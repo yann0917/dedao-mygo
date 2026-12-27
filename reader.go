@@ -362,7 +362,7 @@ func (a *app) readerPage(c *ui.Context, r *ui.Route) {
 		}
 		switch {
 		case s.err != "":
-			ui.Column(c).Fill().Center().Gap(12).Grow(1).Children(func() {
+			ui.Column(c).Fill().Center().Gap(spaceMD).Grow(1).Children(func() {
 				ui.Text(c, "加载失败").TextColor(t.TextMuted)
 				ui.Text(c, s.err).FontSize(fontBody).TextColor(t.TextMuted).MaxWidth(480).TextAlign(ui.Center)
 				ui.Button(c, "重试").OnClick(func() { a.loadReaderInfo(s.enid) })
@@ -414,8 +414,8 @@ func (a *app) readerSettingsPanel(c *ui.Context, s *readerState) {
 	prefs := &a.prefs.Reader
 	layoutChanged := false
 
-	ui.Column(c).Gap(8).Padding(spaceSM, 0).Children(func() {
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
+	ui.Column(c).Gap(spaceSM).Padding(spaceSM, 0).Children(func() {
+		ui.Row(c).Gap(spaceMD).AlignItems(ui.Center).Children(func() {
 			ui.Text(c, "字号").FontSize(fontBody).TextColor(t.TextMuted).Width(56)
 			ui.Button(c, "A−").OnClick(func() {
 				if prefs.FontSize > readerMinFontSize {
@@ -530,7 +530,7 @@ func (a *app) readerContent(c *ui.Context, s *readerState) {
 
 	switch {
 	case s.batchErr != "":
-		ui.Column(c).Fill().Center().Gap(12).Grow(1).Children(func() {
+		ui.Column(c).Fill().Center().Gap(spaceMD).Grow(1).Children(func() {
 			ui.Text(c, "章节加载失败："+s.batchErr).FontSize(fontBody).TextColor(t.TextMuted).MaxWidth(480).TextAlign(ui.Center)
 			ui.Button(c, "重试").OnClick(func() {
 				s.batchErr = ""
@@ -577,7 +577,7 @@ func (a *app) readerScrollView(c *ui.Context, s *readerState) {
 			}
 			// 章末导航
 			if s.chapterFinished() {
-				ui.Row(c).Center().Gap(12).Padding(16).Children(func() {
+				ui.Row(c).Center().Gap(spaceMD).Padding(16).Children(func() {
 					if s.chapIdx > 0 {
 						ui.Button(c, "上一章").OnClick(func() { a.readerGotoChapter(s, s.chapIdx-1) })
 					}
@@ -588,7 +588,7 @@ func (a *app) readerScrollView(c *ui.Context, s *readerState) {
 					}
 				})
 			} else if s.batchLoading {
-				ui.Row(c).Center().Padding(12).Children(func() { ui.Spinner(c) })
+				ui.Row(c).Center().Padding(spaceMD).Children(func() { ui.Spinner(c) })
 			}
 		})
 	})
@@ -637,7 +637,7 @@ func (a *app) readerPagedView(c *ui.Context, s *readerState) {
 			ui.Image(c, src).Size(pw, ph)
 		}
 		// 页码与翻页
-		ui.Row(c).Gap(14).AlignItems(ui.Center).Padding(10).Children(func() {
+		ui.Row(c).Gap(spaceMD).AlignItems(ui.Center).Padding(10).Children(func() {
 			ui.Button(c, "‹ 上一页").Disabled(s.page == 0).OnClick(func() { a.readerTurnPage(s, -1) })
 			ui.Textf(c, "%d / %d", s.page+1, len(s.allPages)).FontSize(fontCaption).TextColor(t.TextMuted)
 			if s.page+1 < len(s.allPages) {

@@ -28,13 +28,13 @@ func (a *app) courseDetailPage(c *ui.Context, enid string) {
 
 	switch {
 	case s.err != "":
-		ui.Column(c).Fill().Center().Gap(12).Children(func() {
+		ui.Column(c).Fill().Center().Gap(spaceMD).Children(func() {
 			ui.Text(c, "加载失败").TextColor(t.TextMuted)
 			ui.Text(c, s.err).FontSize(fontBody).TextColor(t.TextMuted).MaxWidth(480).TextAlign(ui.Center)
 			ui.Button(c, "重试").OnClick(func() { a.loadCourseDetail(enid) })
 		})
 	case s.info == nil && s.loading:
-		ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(20).Children(func() {
+		ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(spaceLG).Children(func() {
 			skeletonHeader(c)
 			skeletonRows(c, 5)
 		})
@@ -58,9 +58,9 @@ func (a *app) courseDetailView(c *ui.Context) {
 	ui.Scroll(c).Grow(1).Children(func() {
 		ui.Column(c).FillWidth().Padding(spaceXL, space2XL, space2XL, space2XL).Gap(spaceXL).Children(func() {
 			// 课程信息头
-			ui.Row(c).Gap(20).Children(func() {
+			ui.Row(c).Gap(spaceLG).Children(func() {
 				cover(c, a, firstNonEmpty(ci.Logo, ci.IndexImg, ci.SquareImg), 84, 112, 8)
-				ui.Column(c).Gap(8).Grow(1).Children(func() {
+				ui.Column(c).Gap(spaceSM).Grow(1).Children(func() {
 					ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
 						ui.Text(c, ci.Name).FontSize(fontHeading).FontWeight(weightSemibold).Grow(1)
 						access := resolveCourseAccess(&ci)
@@ -76,7 +76,7 @@ func (a *app) courseDetailView(c *ui.Context) {
 					if ci.Intro != "" {
 						ui.Text(c, ci.Intro).FontSize(fontBody).TextColor(t.TextMuted).MaxLines(3)
 					}
-					ui.Row(c).Gap(16).Children(func() {
+					ui.Row(c).Gap(spaceLG).Children(func() {
 						status := "更新中"
 						if ci.IsFinished == 1 {
 							status = "已完结"
@@ -123,9 +123,9 @@ func (a *app) courseDetailView(c *ui.Context) {
 
 			// 讲师
 			if ci.LecturerName != "" {
-				ui.Row(c).Gap(14).AlignItems(ui.Center).Padding(spaceSM, 0).Children(func() {
+				ui.Row(c).Gap(spaceMD).AlignItems(ui.Center).Padding(spaceSM, 0).Children(func() {
 					cover(c, a, ci.LecturerAvatar, 52, 52, 26)
-					ui.Column(c).Gap(4).Grow(1).Children(func() {
+					ui.Column(c).Gap(spaceXS).Grow(1).Children(func() {
 						ui.Text(c, ci.LecturerName).FontSize(fontBody).FontWeight(weightSemibold)
 						if ci.LecturerTitle != "" {
 							ui.Text(c, ci.LecturerTitle).FontSize(fontCaption).TextColor(t.TextMuted).NoWrap()
@@ -139,7 +139,7 @@ func (a *app) courseDetailView(c *ui.Context) {
 
 			// 课程亮点
 			if ci.Highlight != "" {
-				ui.Column(c).Gap(8).Children(func() {
+				ui.Column(c).Gap(spaceSM).Children(func() {
 					sectionHeader(c, icon("sparkles"), "课程亮点", nil)
 					ui.Text(c, ci.Highlight).FontSize(fontBody).MaxLines(6)
 				})
@@ -147,7 +147,7 @@ func (a *app) courseDetailView(c *ui.Context) {
 
 			// 课程评价
 			if len(info.ClassCommentInfo.CommentList) > 0 {
-				ui.Column(c).Gap(8).Children(func() {
+				ui.Column(c).Gap(spaceSM).Children(func() {
 					score := info.ClassCommentInfo.AverageScore
 					header := "课程评价"
 					if score != "" {
@@ -155,7 +155,7 @@ func (a *app) courseDetailView(c *ui.Context) {
 					}
 					sectionHeader(c, icon("star"), header, nil)
 					for _, cm := range info.ClassCommentInfo.CommentList {
-						ui.Column(c).Gap(4).Padding(spaceSM, 0).Children(func() {
+						ui.Column(c).Gap(spaceXS).Padding(spaceSM, 0).Children(func() {
 							ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
 								cover(c, a, cm.AvatarS, 26, 26, 13)
 								ui.Text(c, cm.Nickname).FontSize(fontBody).Grow(1).NoWrap()

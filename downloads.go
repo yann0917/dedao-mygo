@@ -95,7 +95,7 @@ func (a *app) downloadsPage(c *ui.Context) {
 	s := &a.downMgr
 	t := c.Theme()
 
-	ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(16).Children(func() {
+	ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(spaceLG).Children(func() {
 		pageHeader(c, "下载管理", "文件保存在 output/ 目录")
 
 		if len(s.tasks) == 0 {
@@ -105,7 +105,7 @@ func (a *app) downloadsPage(c *ui.Context) {
 
 		ui.List(c, nil, len(s.tasks), func(i int) {
 			task := s.tasks[len(s.tasks)-1-i] // 最新在上
-			ui.Row(c.Key(task.id)).Padding(10, 4).Gap(16).Children(func() {
+			ui.Row(c.Key(task.id)).Padding(spaceMD, spaceXS).Gap(spaceLG).Children(func() {
 				ui.Column(c).Gap(6).Grow(1).Children(func() {
 					ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
 						ui.Text(c, task.kind).FontSize(fontCaption).TextColor(t.TextMuted)

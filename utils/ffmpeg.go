@@ -4,12 +4,39 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"net/url"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
 )
+
+// ffmpegInput 校验传给 ffmpeg/ffprobe 的输入：
+//   - 不得以 "-" 开头（防被解析成命令行选项，即选项注入）；
+//   - URL 只允许 http/https（防 file:// 等协议读取本地文件——
+//     输入来自接口返回的媒体地址，属于不可完全信任的外部数据）。
+//     本地路径（ merged 分片、已下载文件）经 filepath.Clean 规整。
+//
+// exec.Command 不经 shell，此处防御的是 ffmpeg 自身的协议/选项语义。
+func ffmpegInput(s string) (string, error) {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return "", fmt.Errorf("ffmpeg 输入为空")
+	}
+	if strings.HasPrefix(s, "-") {
+		return "", fmt.Errorf("非法的 ffmpeg 输入参数: %q", s)
+	}
+	if strings.Contains(s, "://") {
+		u, err := url.Parse(s)
+		if err != nil || (u.Scheme != "http" && u.Scheme != "https") {
+			return "", fmt.Errorf("不支持的输入协议: %q", s)
+		}
+		return s, nil
+	}
+	return filepath.Clean(s), nil
+}
 
 func runMergeCmd(cmd *exec.Cmd, paths []string, mergeFilePath string) error {
 	return runMergeCmdContext(context.Background(), cmd, paths, mergeFilePath)
@@ -60,9 +87,17 @@ func MergeAudioAndVideo(paths []string, mergedFilePath string) error {
 		"-y",
 	}
 	for _, path := range paths {
-		cmds = append(cmds, "-i", path)
+		in, err := ffmpegInput(path)
+		if err != nil {
+			return err
+		}
+		cmds = append(cmds, "-i", in)
 	}
-	cmds = append(cmds, "-c:v", "copy", "-c:a", "copy", mergedFilePath)
+	out, err := ffmpegInput(mergedFilePath)
+	if err != nil {
+		return err
+	}
+	cmds = append(cmds, "-c:v", "copy", "-c:a", "copy", out)
 	return runMergeCmd(exec.Command("ffmpeg", cmds...), paths, "")
 }
 

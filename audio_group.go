@@ -26,13 +26,13 @@ func (a *app) audioGroupPage(c *ui.Context, r *ui.Route) {
 
 	switch {
 	case s.err != "":
-		ui.Column(c).Fill().Center().Gap(12).Children(func() {
+		ui.Column(c).Fill().Center().Gap(spaceMD).Children(func() {
 			ui.Text(c, "加载失败").TextColor(t.TextMuted)
 			ui.Text(c, s.err).FontSize(fontBody).TextColor(t.TextMuted).MaxWidth(480).TextAlign(ui.Center)
 			ui.Button(c, "重试").OnClick(func() { a.loadAudioGroup(enid) })
 		})
 	case s.detail == nil && s.loading:
-		ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(20).Children(func() {
+		ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(spaceLG).Children(func() {
 			skeletonHeader(c)
 			skeletonRows(c, 4)
 		})
@@ -40,11 +40,11 @@ func (a *app) audioGroupPage(c *ui.Context, r *ui.Route) {
 		spu := s.detail.SPU
 		extra := spu.Extra
 		ui.Scroll(c).Grow(1).Children(func() {
-			ui.Column(c).Fill().Gap(18).Padding(spaceXL, space2XL, space2XL, space2XL).Children(func() {
+			ui.Column(c).Fill().Gap(spaceXL).Padding(spaceXL, space2XL, space2XL, space2XL).Children(func() {
 				// 合集头
-				ui.Row(c).Gap(20).Children(func() {
+				ui.Row(c).Gap(spaceLG).Children(func() {
 					cover(c, a, firstNonEmpty(spu.Icon, extra.TeacherAvatar), 96, 128, 8)
-					ui.Column(c).Gap(8).Grow(1).Children(func() {
+					ui.Column(c).Gap(spaceSM).Grow(1).Children(func() {
 						ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
 							ui.Text(c, spu.Title).FontSize(fontHeading).FontWeight(weightSemibold).Grow(1)
 							if extra.GroupTypeName != "" {
@@ -54,7 +54,7 @@ func (a *app) audioGroupPage(c *ui.Context, r *ui.Route) {
 						if extra.TeacherName != "" {
 							ui.Text(c, extra.TeacherName+" · 名家讲书").FontSize(fontBody).TextColor(t.TextMuted)
 						}
-						ui.Row(c).Gap(14).Children(func() {
+						ui.Row(c).Gap(spaceMD).Children(func() {
 							if extra.RnLearnCountDesc != "" {
 								ui.Text(c, extra.RnLearnCountDesc).FontSize(fontCaption).TextColor(t.TextMuted)
 							} else if extra.OdobConsumerNum > 0 {
@@ -73,7 +73,7 @@ func (a *app) audioGroupPage(c *ui.Context, r *ui.Route) {
 				})
 
 				// 逐项列表
-				ui.Column(c).Gap(8).Children(func() {
+				ui.Column(c).Gap(spaceSM).Children(func() {
 					sectionHeader(c, icon("headphones"), "本合集内容", nil)
 					for i := range s.items {
 						it := &s.items[i]
@@ -98,12 +98,12 @@ func (a *app) audioGroupRow(c *ui.Context, s *audioGroupState, i int, it *servic
 	alias := it.Extra.AudioAliasID
 	odob := it.Extra.OdobAudioDetail
 	ui.Box(c.Key(it.Extra.Enid)).Children(func() {
-		ui.Row(c).Padding(10, 14).Gap(12).AlignItems(ui.Center).Children(func() {
+		ui.Row(c).Padding(spaceMD, spaceLG).Gap(spaceMD).AlignItems(ui.Center).Children(func() {
 			ui.Textf(c, "%d", i+1).FontSize(fontBody).TextColor(t.TextMuted).Width(24).TextAlign(ui.Center)
 			cover(c, a, firstNonEmpty(odob.Icon, it.Icon), 44, 44, 6)
-			ui.Column(c).Gap(4).Grow(1).Children(func() {
+			ui.Column(c).Gap(spaceXS).Grow(1).Children(func() {
 				ui.Text(c, it.Title).FontSize(fontTitle).NoWrap()
-				ui.Row(c).Gap(12).Children(func() {
+				ui.Row(c).Gap(spaceMD).Children(func() {
 					dur := it.Extra.Duration
 					if dur == 0 {
 						dur = odob.Duration

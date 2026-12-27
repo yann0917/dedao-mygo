@@ -189,13 +189,13 @@ func (h *HtmlToEpub) saveImages(doc *goquery.Document) {
 	})
 }
 
-// localImageName 生成图片在本地的缓存文件名（内容寻址：src 的 MD5 + 原扩展名）。
+// localImageName 生成图片在本地的缓存文件名（内容寻址：src 的 SHA-256 + 原扩展名）。
 func localImageName(src, dir string) (string, error) {
 	uri, err := url.Parse(src)
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, fmt.Sprintf("%s%s", MD5str(src), filepath.Ext(uri.Path))), nil
+	return filepath.Join(dir, fmt.Sprintf("%s%s", Sha256str(src), filepath.Ext(uri.Path))), nil
 }
 
 func (h *HtmlToEpub) changeRef(img *goquery.Selection) {

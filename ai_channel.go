@@ -35,17 +35,17 @@ func (a *app) aiChannelPage(c *ui.Context) {
 	t := c.Theme()
 
 	ui.Scroll(c).Grow(1).Children(func() {
-		ui.Column(c).Fill().Gap(16).Padding(spaceXL, space2XL, space2XL, space2XL).Children(func() {
+		ui.Column(c).Fill().Gap(spaceLG).Padding(spaceXL, space2XL, space2XL, space2XL).Children(func() {
 			// 频道头
 			switch {
 			case s.infoErr != "":
-				ui.Column(c).Gap(8).Children(func() {
+				ui.Column(c).Gap(spaceSM).Children(func() {
 					ui.Text(c, "频道信息加载失败："+s.infoErr).FontSize(fontBody).TextColor(t.TextMuted)
 				})
 			case s.info == nil:
 				skeletonHeader(c)
 			default:
-				ui.Row(c).Gap(16).Children(func() {
+				ui.Row(c).Gap(spaceLG).Children(func() {
 					cover(c, a, s.info.Logo, 64, 64, 10)
 					ui.Column(c).Gap(6).Grow(1).Children(func() {
 						ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
@@ -57,7 +57,7 @@ func (a *app) aiChannelPage(c *ui.Context) {
 						if s.info.Description != "" {
 							ui.Text(c, s.info.Description).FontSize(fontBody).TextColor(t.TextMuted).MaxLines(2)
 						}
-						ui.Row(c).Gap(14).Children(func() {
+						ui.Row(c).Gap(spaceMD).Children(func() {
 							if s.info.Statistics.TotalSubscribers > 0 {
 								ui.Textf(c, "%d 人加入", s.info.Statistics.TotalSubscribers).
 									FontSize(12).TextColor(t.TextMuted)
@@ -72,7 +72,7 @@ func (a *app) aiChannelPage(c *ui.Context) {
 			if s.catsErr != "" {
 				ui.Text(c, "分类加载失败："+s.catsErr).FontSize(fontCaption).TextColor(t.TextMuted)
 			} else {
-				ui.Row(c).Wrap().Gap(8).Children(func() {
+				ui.Row(c).Wrap().Gap(spaceSM).Children(func() {
 					for i, cat := range s.cats {
 						ii := i
 						if chip(c, cat.CategoryName, ii == s.catIdx) {
@@ -90,7 +90,7 @@ func (a *app) aiChannelPage(c *ui.Context) {
 
 			// 二级分类 + 内容卡
 			if cat := a.aiCurrentCat(); cat != nil {
-				ui.Row(c).Fill().Gap(16).AlignItems(ui.Stretch).Children(func() {
+				ui.Row(c).Fill().Gap(spaceLG).AlignItems(ui.Stretch).Children(func() {
 					// 左：二级分类列表
 					ui.Column(c).Width(220).Gap(6).Children(func() {
 						ui.Text(c, "分类").FontSize(fontBody).FontWeight(weightSemibold).TextColor(t.TextMuted).Padding(2, 4)
@@ -101,7 +101,7 @@ func (a *app) aiChannelPage(c *ui.Context) {
 							if ii == s.subIdx {
 								bg = t.Background
 							}
-							ui.Box(c.Key(fmt.Sprint(sub.ID))).Padding(8, 10).Radius(4).Background(bg).
+							ui.Box(c.Key(fmt.Sprint(sub.ID))).Padding(spaceMD, spaceLG).Radius(4).Background(bg).
 								OnClick(func() {
 									if ii != s.subIdx {
 										s.subIdx = ii
@@ -110,7 +110,7 @@ func (a *app) aiChannelPage(c *ui.Context) {
 										a.loadAITopic()
 									}
 								}).Children(func() {
-								ui.Column(c).Gap(2).Children(func() {
+								ui.Column(c).Gap(spaceXXS).Children(func() {
 									ui.Text(c, sub.Title).FontSize(fontBody).NoWrap()
 									meta := ""
 									if sub.Intro != "" {
@@ -199,7 +199,7 @@ func (a *app) aiTopicContent(c *ui.Context, s *aiChannelState, t *ui.Theme) {
 	cols := 2
 	for r := 0; r*cols < len(items); r++ {
 		start := r * cols
-		ui.Row(c).Gap(12).AlignItems(ui.Stretch).Children(func() {
+		ui.Row(c).Gap(spaceMD).AlignItems(ui.Stretch).Children(func() {
 			for k := start; k < start+cols; k++ {
 				if k >= len(items) {
 					ui.Box(c).Grow(1)
@@ -247,8 +247,8 @@ func (a *app) aiItemCard(c *ui.Context, it *services.ChannelItem) {
 			} else {
 				ui.Box(c).Height(coverH).Radius(4).Background(t.SurfaceHover)
 			}
-			ui.Column(c).Padding(10, 12, 12, 12).Gap(4).Children(func() {
-				ui.Row(c).Gap(8).Children(func() {
+			ui.Column(c).Padding(spaceMD, spaceLG, spaceMD, spaceLG).Gap(spaceXS).Children(func() {
+				ui.Row(c).Gap(spaceSM).Children(func() {
 					if d := aiDifficultyLabel(it.DifficultyLevel); d != "" {
 						ui.Text(c, d).FontSize(fontMicro).FontWeight(weightMedium).TextColor(t.TextMuted).NoWrap()
 					}
@@ -258,7 +258,7 @@ func (a *app) aiItemCard(c *ui.Context, it *services.ChannelItem) {
 				if it.Summary != "" {
 					ui.Text(c, it.Summary).FontSize(fontCaption).TextColor(t.TextMuted).MaxLines(2)
 				}
-				ui.Row(c).Gap(12).Children(func() {
+				ui.Row(c).Gap(spaceMD).Children(func() {
 					if it.Duration > 0 {
 						ui.Textf(c, "%d 分钟", (it.Duration+30)/60).FontSize(fontMicro).TextColor(t.TextMuted)
 					}

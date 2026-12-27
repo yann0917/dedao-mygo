@@ -42,7 +42,7 @@ func (a *app) ebookCommentsPage(c *ui.Context, r *ui.Route) {
 
 	switch {
 	case s.err != "":
-		ui.Column(c).Fill().Gap(12).Children(func() {
+		ui.Column(c).Fill().Gap(spaceMD).Children(func() {
 			ui.Text(c, "加载失败").TextColor(t.TextMuted)
 			ui.Text(c, s.err).FontSize(fontBody).TextColor(t.TextMuted).MaxWidth(480).TextAlign(ui.Center)
 			ui.Button(c, "重试").OnClick(func() { a.loadEbookComments(enid, true) })

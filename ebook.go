@@ -44,13 +44,13 @@ func (a *app) ebookPageTitle(c *ui.Context, enid, title string) {
 
 	switch {
 	case s.err != "":
-		ui.Column(c).Fill().Center().Gap(12).Children(func() {
+		ui.Column(c).Fill().Center().Gap(spaceMD).Children(func() {
 			ui.Text(c, "加载失败").TextColor(t.TextMuted)
 			ui.Text(c, s.err).FontSize(fontBody).TextColor(t.TextMuted).MaxWidth(480).TextAlign(ui.Center)
 			ui.Button(c, "重试").OnClick(func() { a.loadEbook(enid) })
 		})
 	case s.detail == nil && s.loading:
-		ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(20).Children(func() {
+		ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(spaceLG).Children(func() {
 			skeletonHeader(c)
 			skeletonRows(c, 4)
 		})
@@ -61,8 +61,8 @@ func (a *app) ebookPageTitle(c *ui.Context, enid, title string) {
 				// 头部：封面 + 信息 + 操作
 				ui.Row(c).Gap(20).AlignItems(ui.Stretch).Children(func() {
 					cover(c, a, d.Cover, 132, 176, 8)
-					ui.Column(c).Gap(8).Grow(1).Children(func() {
-						ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+					ui.Column(c).Gap(spaceSM).Grow(1).Children(func() {
+						ui.Row(c).Gap(spaceSM).AlignItems(ui.Center).Children(func() {
 							ui.Text(c, d.Title).FontSize(fontHeading).FontWeight(weightSemibold).Grow(1)
 							if d.IsVipBook == 1 {
 								ebookBadge(c, "会员可读", t)
@@ -94,7 +94,7 @@ func (a *app) ebookPageTitle(c *ui.Context, enid, title string) {
 							ui.Text(c, s.msg).FontSize(fontCaption).TextColor(t.Accent)
 						}
 						// 操作：阅读 / 书架 / 书评
-						ui.Row(c).Gap(10).Padding(4, 0).Children(func() {
+						ui.Row(c).Gap(10).Padding(spaceSM, 0).Children(func() {
 							ui.PrimaryButton(c, "阅读").OnClick(func() {
 								a.router.Push("/ebook/" + enid + "/read?title=" + url.QueryEscape(d.Title))
 							})
@@ -115,7 +115,7 @@ func (a *app) ebookPageTitle(c *ui.Context, enid, title string) {
 				})
 
 				// 统计卡：章节数 / 评分 / 试读 / 笔记
-				ui.Row(c).Gap(12).Children(func() {
+				ui.Row(c).Gap(spaceMD).Children(func() {
 					ebookStatCard(c, "章节数", fmt.Sprint(d.Count))
 					score := d.ProductScore
 					if score == "" {
@@ -146,14 +146,14 @@ func (a *app) ebookPageTitle(c *ui.Context, enid, title string) {
 				})
 
 				if d.BookIntro != "" {
-					ui.Column(c).Gap(8).Children(func() {
+					ui.Column(c).Gap(spaceSM).Children(func() {
 						sectionHeader(c, icon("file-text"), "简介", nil)
 						ui.Text(c, d.BookIntro).FontSize(fontBody).MaxLines(10)
 					})
 				}
 
 				if d.Press.Brief != "" {
-					ui.Column(c).Gap(8).Children(func() {
+					ui.Column(c).Gap(spaceSM).Children(func() {
 						sectionHeader(c, icon("library"), "出版社简介", nil)
 						ui.Text(c, d.Press.Brief).FontSize(fontBody).MaxLines(6)
 					})
@@ -161,9 +161,9 @@ func (a *app) ebookPageTitle(c *ui.Context, enid, title string) {
 
 				// 目录（按层级缩进，滚动展示）
 				if len(d.CatalogList) > 0 {
-					ui.Column(c).Gap(8).Children(func() {
+					ui.Column(c).Gap(spaceSM).Children(func() {
 						sectionHeader(c, icon("list"), "目录", nil)
-						ui.Column(c).Gap(2).Children(func() {
+						ui.Column(c).Gap(spaceXXS).Children(func() {
 							for i, cat := range d.CatalogList {
 								ii, cc := i, cat
 								_ = ii
@@ -209,7 +209,7 @@ func ebookStatCard(c *ui.Context, name, value string) {
 func (a *app) ebookNotesSection(c *ui.Context, d *services.EbookDetail) {
 	s := &a.ebook
 	t := c.Theme()
-	ui.Column(c).Gap(8).Children(func() {
+	ui.Column(c).Gap(spaceSM).Children(func() {
 		sectionHeader(c, icon("pen-line"), "热门笔记", nil)
 		switch {
 		case s.notesErr != "":

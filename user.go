@@ -23,12 +23,12 @@ func (a *app) userPage(c *ui.Context) {
 	s := &a.center
 	t := c.Theme()
 
-	ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(20).Children(func() {
+	ui.Column(c).Fill().Padding(spaceXL, space2XL).Gap(spaceLG).Children(func() {
 		ui.Text(c, "个人中心").FontSize(fontHeading).FontWeight(weightSemibold)
 
 		switch {
 		case s.err != "":
-			ui.Column(c).Fill().Center().Gap(12).Grow(1).Children(func() {
+			ui.Column(c).Fill().Center().Gap(spaceMD).Grow(1).Children(func() {
 				ui.Text(c, "加载失败").TextColor(t.TextMuted)
 				ui.Text(c, s.err).FontSize(fontBody).TextColor(t.TextMuted).MaxWidth(480).TextAlign(ui.Center)
 				ui.Button(c, "重试").OnClick(a.loadUserCenter)
@@ -37,7 +37,7 @@ func (a *app) userPage(c *ui.Context) {
 			ui.Column(c).Fill().Center().Grow(1).Children(func() { ui.Spinner(c) })
 		default:
 			// 用户卡
-			ui.Row(c).Gap(18).AlignItems(ui.Center).Padding(spaceSM, 0).Children(func() {
+			ui.Row(c).Gap(spaceXL).AlignItems(ui.Center).Padding(spaceSM, 0).Children(func() {
 				cover(c, a, s.user.Avatar, 64, 64, 32)
 				ui.Column(c).Gap(6).Grow(1).Children(func() {
 					ui.Text(c, s.user.Nickname).FontSize(fontHeading).FontWeight(weightSemibold)
@@ -48,14 +48,14 @@ func (a *app) userPage(c *ui.Context) {
 			})
 
 			// 会员状态
-			ui.Column(c).Gap(8).Children(func() {
+			ui.Column(c).Gap(spaceSM).Children(func() {
 				sectionHeader(c, icon("star"), "会员状态", nil)
 				if s.vipErr != "" {
 					ui.Text(c, "会员信息加载失败："+s.vipErr).FontSize(fontCaption).TextColor(t.TextMuted)
 				} else if s.ebookVIP == nil && s.odobVIP == nil {
 					ui.Spinner(c)
 				} else {
-					ui.Row(c).Gap(12).Children(func() {
+					ui.Row(c).Gap(spaceMD).Children(func() {
 						vipCard(c, "电子书 VIP", s.ebookVIP != nil)
 						vipCard(c, "听书 VIP", s.odobVIP != nil)
 					})
@@ -66,12 +66,12 @@ func (a *app) userPage(c *ui.Context) {
 			a.imaSettingsCard(c)
 
 			// 账号
-			ui.Column(c).Gap(8).Children(func() {
+			ui.Column(c).Gap(spaceSM).Children(func() {
 				sectionHeader(c, icon("users"), "账号", nil)
 				for _, u := range config.Instance.Users {
 					uu := u
 					active := uu.UIDHazy == config.Instance.ActiveUID
-					ui.Row(c).Gap(12).AlignItems(ui.Center).Padding(8, 10).Radius(4).
+					ui.Row(c).Gap(spaceMD).AlignItems(ui.Center).Padding(spaceMD, spaceLG).Radius(4).
 						Children(func() {
 							cover(c, a, uu.Avatar, 40, 40, 20)
 							ui.Text(c, uu.Name).FontSize(fontTitle).Grow(1)
