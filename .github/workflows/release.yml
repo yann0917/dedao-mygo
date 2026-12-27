@@ -55,13 +55,32 @@ jobs:
               echo "::error file=CHANGELOG.md,title=缺 ${version} 的小节::CHANGELOG.md 里没有 ${version} 的小节，先写上「## [${version}] - 日期」再发"
               exit 1
             fi
+            # Release 说明直接用 CHANGELOG.md 里这个版本的小节（app 内更新提示同源）。
+            # 不用 --generate-notes：没有 PR 的仓库它只会生成一行 Full Changelog 链接。
+            awk -v ver="$version" '
+              function verOf(line,   t, i) {
+                t = line
+                sub(/^##[ \t]*/, "", t)
+                sub(/^\[[ \t]*/, "", t)
+                i = index(t, "]")
+                if (i > 0) t = substr(t, 1, i - 1)
+                else {
+                  i = index(t, " ")
+                  if (i > 0) t = substr(t, 1, i - 1)
+                }
+                return t
+              }
+              verOf($0) == ver { found = 1; next }
+              found && /^##[ \t]/ { exit }
+              found { print }
+            ' CHANGELOG.md > release-notes.md
             # 三个平台要往同一个 Release 上传，草稿得先建好，不然各建各的。
             # 版本号带 - 的（v0.1.0-beta.1）按预发布处理。
             args=()
             case "$TAG" in *-*) args+=(--prerelease) ;; esac
             if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
               gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
-                --title "$TAG" --generate-notes "${args[@]}"
+                --title "$TAG" --notes-file release-notes.md "${args[@]}"
             fi
           else
             # 手动触发的不是正式版本：mygo.json 里的版本号，带上 commit 短哈希
